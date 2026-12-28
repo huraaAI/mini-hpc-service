@@ -1,0 +1,3 @@
+method,steps,threads,runs,median_seconds,mean_seconds,min_seconds,max_seconds,stdev_seconds,speedup_vs_one_thread
+sbatch,20000000,1,5,1.730149,1.725824,1.669643,1.753830,0.033762,
+sbatch,100000000,1,5,8.574395,8.533847,8.234156,8.872260,0.257211,

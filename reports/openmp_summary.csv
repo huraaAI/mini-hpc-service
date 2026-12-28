@@ -1,0 +1,3 @@
+method,steps,threads,runs,median_seconds,mean_seconds,min_seconds,max_seconds,stdev_seconds,speedup_vs_one_thread
+openmp,5000000000,1,5,3.757261,3.772081,3.746758,3.813954,0.027425,1.000
+openmp,5000000000,2,5,1.922785,1.928495,1.916801,1.953117,0.014239,1.954
