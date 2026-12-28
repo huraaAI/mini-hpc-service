@@ -1,6 +1,6 @@
 # Build the two-node lab
 
-[← README](../README.md) · [Researcher usage](usage.md) · [Troubleshooting](troubleshooting.md)
+[← README](../README.md) · [Researcher usage](usage.md)
 
 This is a **fresh-build guide**, not a script to rerun over the working cluster. Follow the host labels. Stop at failed checkpoints. Adapt package names, node resources, and networking to the selected release.
 
@@ -439,7 +439,7 @@ srun --account=research --partition=debug --ntasks=1 --cpus-per-task=1 \
   --mem=256M --time=00:01:00 --chdir=/shared/project hostname
 ```
 
-Expected hostname: cn1. Follow [troubleshooting](troubleshooting.md) before resuming a down/drained node.
+Expected hostname: cn1. Inspect service logs and resolve the reported problem before resuming a down/drained node.
 
 ## 11. Prepare the Python container
 
