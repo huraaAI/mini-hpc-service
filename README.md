@@ -130,31 +130,48 @@ See the [experiment guide](docs/experiments.md) for the complete procedure.
 
 ## 📈 Results
 
-Median of 5 runs.
+All times are **median calculation times from five measured runs** per configuration.
 
-| Experiment | Case | Median seconds |
-| --- | --- | --- |
-| Workload | 20 million steps | 1.730149 s |
-| Workload | 100 million steps | 8.574395 s |
-| Execution | Direct | 8.584177 |
-| Execution | `srun` | 8.445160 |
-| Execution | `sbatch` | 8.738076 |
-| Execution | Container | 9.194137 s |
-| OpenMP | 1 thread | 3.757261 s |
-| OpenMP | 2 threads | 1.922785 s |
+### Experiment 1 — Workload scaling
 
+**Question:** How does calculation time change when the workload increases?
 
-## 📈 Results
+| Python workload | Median time (s) |
+|---|---|
+| 20 million steps | 1.730149 |
+| 100 million steps | 8.574395 |
 
-Five measured runs per configuration; the table uses **median calculation time**.
+**Answer:** Increasing the workload by **5×** increased calculation time by approximately **4.96×**, showing nearly proportional growth over the two tested workload sizes.
 
-| Experiment | Comparison | Observation |
+### Experiment 2 — Execution comparison
+
+**Question:** How does calculation time differ between direct, Slurm-managed, and containerized execution?
+
+All configurations use 100 million steps on `cn1`.
+
+| Execution method | Median time (s) |
+|---|---|
+| Direct execution | 8.584177 |
+| Slurm `srun` | 8.445160 |
+| Slurm `sbatch` | 8.738076 |
+| Apptainer through `srun` | 9.194137 |
+
+**Answer:** Native execution methods produced similar calculation times (**8.45–8.74 s**). The containerized run took approximately **7.1% longer than direct execution**. This difference cannot be attributed solely to containerization because native Python was **3.14.0** and container Python was **3.14.11**. These timings exclude queueing and launch overhead, so they do not measure total job turnaround time.
+
+### Experiment 3 — Parallel scaling
+
+**Question:** How much faster is the OpenMP calculation with two threads instead of one?
+
+Both configurations use 5 billion steps.
+
+| OpenMP threads | Median time (s) | Speedup |
 |---|---|---|
-| Python workload | 20 million → 100 million steps | 1.730149 s → 8.574395 s; 5× the work took about 4.96× the time |
-| Python execution | Direct / srun / sbatch / container, 100 million steps | 8.584177 / 8.445160 / 8.738076 / 9.194137 s |
-| OpenMP scaling | One → two threads, 5 billion steps | 3.757261 s → 1.922785 s; **1.954× speedup** |
+| 1 | 3.757261 | 1.000× |
+| 2 | 1.922785 | 1.954× |
 
-These are observations from one VM-based lab, not universal performance claims. Python timing covers the calculation only: it excludes queueing and launch overhead. Native Python was **3.14.0** and container Python **3.14.11**, so the execution comparison cannot isolate containerization overhead. [Read the methodology and limitations](docs/results.md).
+**Answer:** Two threads achieved a **1.954× speedup**, reducing calculation time by approximately **48.8%**. This is close to the ideal 2× speedup for the tested workload on the two-vCPU compute node.
+
+These findings describe this lab environment. See [methodology and limitations](docs/results.md) for the full context.
 
 ## ✅ Requirements
 
