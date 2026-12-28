@@ -110,29 +110,3 @@ It then saves three independent summaries and three supporting raw CSVs under `r
 | `speedup_vs_one_thread` | OpenMP one-thread median / this configuration's median |
 
 `threads=1` in Python raw CSVs describes the sequential workload design; it is not a measured Python thread count. OpenMP thread counts are measured. OpenMP hostname fields remain blank because those original outputs did not record hostnames.
-
-## 5. Recalculate the committed results offline
-
-From a repository checkout on any machine with Python 3.10+:
-
-```bash
-python3 scripts/build_reports.py --from-raw reports/raw --output /tmp/mini-hpc-reports
-```
-
-This validates the submitted CSV evidence and recalculates statistics without rerunning workloads. It refuses to overwrite the raw input directory. No external Python packages are needed.
-
-## 6. Repeat without losing an earlier run
-
-On ctl as researcher, archive only a completed experiment before deliberately rerunning it:
-
-```bash
-mkdir -p /shared/project/archive
-mv /shared/project/results/python_workload \
-  "/shared/project/archive/python_workload-$(date +%Y%m%d-%H%M%S)"
-```
-
-Use the corresponding name for the other experiments. Do not move live job directories. Generate/export the previous reports first; rebuilding reports replaces derived output files. The repository ignores generated `results/` and `archive/` directories.
-
-## Evidence provenance
-
-The submitted CSVs came from the original `/shared/project/experiments/comparison-v1` deployment. Their `source` columns are relative records such as `results/python_execution/measured/direct-run-1.json`; those original individual JSON/CSV files are not included in Git. Repository runtime paths were subsequently flattened to `/shared/project`. Committed raw CSVs preserve the supplied numerical evidence, and the new report tool can reproduce the summaries from those CSVs.
