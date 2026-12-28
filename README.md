@@ -1,4 +1,4 @@
-💻 Mini HPC Cluster
+## 💻 Mini HPC Cluster
 
 A two-VM HPC lab built with **Fedora, Slurm, NFS, OpenMP, and Apptainer**. A researcher logs in to the controller, submits a calculation, and collects results produced on the compute node.
 
