@@ -4,20 +4,55 @@ A two-VM HPC lab built with **Fedora, Slurm, NFS, OpenMP, and Apptainer**. A res
 
 [Build the cluster](docs/setup.md) · [Run jobs](docs/usage.md) · [Explore the experiments](docs/experiments.md) · [View results](docs/results.md)
 
-## Architecture
+## 🧱 Architecture
 
 ```mermaid
 flowchart TB
-    user["Researcher"] --> ctl
-    subgraph host["Mac host · VMware Fusion + Vagrant"]
-        ctl["ctl · login, Slurm controller, accounting"]
-        cn1["cn1 · compute node · 2 vCPUs"]
-        storage["Shared storage · /shared/project · ctl disk"]
-        ctl -->|"Slurm jobs"| cn1
-        ctl --- storage
-        cn1 <-->|"NFS read/write"| storage
+    user["Researcher's laptop"]
+    subgraph net["Private network 192.168.56.0/24"]
+        subgraph ctl["ctl - controller - 192.168.56.10"]
+            slurmctld["slurmctld: schedules jobs"]
+            slurmdbd["slurmdbd: job accounting"]
+            db[("MariaDB")]
+            nfs[("NFS server: /shared/project")]
+        end
+        subgraph cn1["cn1 - compute node - 192.168.56.11"]
+            slurmd["slurmd: starts jobs"]
+            jobs["Python, OpenMP and Apptainer jobs"]
+        end
     end
+    user -->|SSH| ctl
+    slurmctld -->|sends jobs| slurmd
+    slurmd --> jobs
+    slurmctld --> slurmdbd
+    slurmdbd --> db
+    jobs -->|results over NFS| nfs
 ```
+
+## 🧰 Tech stack
+
+| Tool | What it does here |
+| --- | --- |
+| VirtualBox and Vagrant | Create and set up the two virtual machines |
+| Ubuntu 24.04 | Operating system on both nodes |
+| SLURM 26.05.6 | Schedules and runs jobs, built from source |
+| MUNGE | Proves to each node that a message came from the other |
+| MariaDB and slurmdbd | Store the job history shown by `sacct` |
+| NFS | Shares `/shared/project` from `ctl` to `cn1` |
+| cgroups | Keep each job inside the cores and memory it asked for |
+| Python 3 | Pi calculation and the report script |
+| C and OpenMP | Parallel version of the calculation |
+| Apptainer | Runs the Python version in a container |
+
+## ✅ Requirements
+
+| | You need |
+| --- | --- |
+| Computer | 64-bit Intel or AMD processor with virtualization turned on in the BIOS/UEFI (Apple Silicon is not supported) |
+| Memory | 8 GB minimum, with about 5 GB free for the VMs |
+| Disk | About 25 GB free |
+| Software | [VirtualBox 7](https://www.virtualbox.org/wiki/Downloads), [Vagrant](https://developer.hashicorp.com/vagrant/install) and [Git](https://git-scm.com/downloads) |
+| Internet | For the first build |
 
 | Component | Responsibility |
 |---|---|
@@ -37,7 +72,7 @@ Files under `/shared/project` live on **ctl**, including files written from cn1.
 - Three separate, repeatable performance experiments.
 - A containerized calculation with explicit host-directory binding.
 
-## Start here
+## 🚀 Getting started
 
 | Your goal | Follow |
 |---|---|
@@ -60,7 +95,7 @@ python3 scripts/build_reports.py --from-raw reports/raw --output /tmp/mini-hpc-r
 
 This validates the 40 included measurements and regenerates three independent summaries. It does **not** rerun the workloads or alter the submitted evidence.
 
-## Measured results
+## 📈 Results
 
 Five measured runs per configuration; the table uses **median calculation time**.
 
