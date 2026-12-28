@@ -73,14 +73,6 @@ Files under `/shared/project` live on **ctl**, including files written from cn1.
 | C and OpenMP | Parallel version of the calculation |
 | Apptainer | Runs the Python version in a container |
 
-## What this project demonstrates
-
-- Batch and interactive Slurm execution with accounting history.
-- Shared storage, matching user IDs, permissions, and persistent mounts.
-- A Python π calculation with JSON output and CSV reporting.
-- Three separate, repeatable performance experiments.
-- A containerized calculation with explicit host-directory binding.
-
 ## 🚀 Getting started
 
 | Your goal | Follow |
