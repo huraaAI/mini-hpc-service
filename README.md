@@ -72,12 +72,11 @@ flowchart TB
 | Munge | Authenticate Slurm communication between nodes |
 | MariaDB and slurmdbd | Store job accounting records and history queried with `sacct` |
 | NFS | Share `/shared/project` from `ctl` to `cn1` |
-| Linux cgroups | Support job resource isolation through Slurm's cgroup plugins |
 | Python 3 | Run the π calculation, validate measurements, and generate CSV reports |
 | C, GCC, and OpenMP | Compile and run the parallel calculation for thread-scaling benchmarks |
 | Apptainer | Execute the Python workload in a container |
 | Bash | Automate job submission and repeated benchmark runs |
-| SSH | Provide remote access and file transfer between the host and nodes |
+
 
 ## 🚀 Getting started
 
