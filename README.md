@@ -159,13 +159,11 @@ These are observations from one VM-based lab, not universal performance claims. 
 
 ## ✅ Requirements
 
-- A host with capacity for two Linux VMs; original host: Apple Silicon Mac.
+- A host with capacity for two Linux VMs.
 - VMware Fusion, Vagrant, VMware provider plugin, and VMware Utility.
 - Two ARM64 Fedora VMs, each with 2 vCPUs and 2 GiB RAM.
 - Internet access during package/image installation and a private network between VMs.
 - Matching Slurm installations, Munge, MariaDB, NFS, GCC/OpenMP, and Apptainer.
-
-The [Vagrantfile](Vagrantfile) pins the original ARM64 box version. Other hosts/providers need an adapted image and configuration. [Setup details](docs/setup.md#1-prerequisites-and-vms).
 
 ## 🗂️ Project structure
 
