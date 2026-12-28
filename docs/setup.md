@@ -398,36 +398,39 @@ findmnt -T /shared/project
 
 **Check:** `findmnt` shows the ctl export. Files at `/shared/project` are stored on ctl and accessible from both nodes.
 
-## 10. Deploy project files
+## 10. Prepare project files in shared storage
 
-**Mac — from the repository root:**
+The project programs and job scripts are created directly in `/shared/project` on ctl and accessed from cn1 through NFS.
 
-```bash
-tar -czf /tmp/mini-hpc-source.tar.gz \
-  README.md Vagrantfile .gitignore scripts jobs config docs reports
-scp -F /tmp/mini-hpc-ctl-ssh.conf /tmp/mini-hpc-source.tar.gz \
-  default:/home/vagrant/mini-hpc-source.tar.gz
-```
-
-**ctl — extract and set permissions:**
+**ctl, as vagrant — create the directories and set ownership:**
 
 ```bash
-sudo tar -xzf /home/vagrant/mini-hpc-source.tar.gz -C /shared/project
-sudo mkdir -p /shared/project/results /shared/project/containers
+sudo mkdir -p /shared/project/{scripts,jobs,results,reports,containers}
 sudo chown vagrant:researcher /shared/project
 sudo chmod 2775 /shared/project
-sudo chown -R researcher:researcher /shared/project/scripts /shared/project/jobs \
-  /shared/project/results /shared/project/reports /shared/project/containers
-sudo chmod 2775 /shared/project/scripts /shared/project/jobs \
-  /shared/project/results /shared/project/reports /shared/project/containers
-sudo chown -R root:root /shared/project/config /shared/project/docs
-sudo find /shared/project/config /shared/project/docs -type d -exec chmod 755 {} +
-sudo find /shared/project/config /shared/project/docs -type f -exec chmod 644 {} +
+sudo chown researcher:researcher /shared/project/{scripts,jobs,results,reports,containers}
+sudo chmod 2775 /shared/project/{scripts,jobs,results,reports,containers}
 ```
 
-This layout gives `researcher` ownership of workload and result directories. `researcher2` can read accessible files but needs an administrator-approved writable output location to save its own results. A Slurm association does not grant NFS write access. Setgid preserves directory group ownership; it does not override file modes or umask. Keep credentials outside the share.
+**ctl — switch to researcher and create the files with a text editor:**
 
-**Check NFS as researcher:** On cn1, write `echo "NFS test" > /shared/project/results/nfs-test.txt`; read that file from ctl.
+```bash
+sudo su - researcher
+cd /shared/project
+```
+
+Use the repository files as references:
+
+| Directory | Files to create |
+|---|---|
+| `scripts/` | [calculate_pi.py](../scripts/calculate_pi.py), [pi_openmp.c](../scripts/pi_openmp.c), [run_workload.sh](../scripts/run_workload.sh), [run_execution.sh](../scripts/run_execution.sh), [run_openmp.sh](../scripts/run_openmp.sh), [build_reports.py](../scripts/build_reports.py) |
+| `jobs/` | [python_native.sh](../jobs/python_native.sh), [openmp.sh](../jobs/openmp.sh), [pi_container.sh](../jobs/pi_container.sh) |
+
+For example, use `nano scripts/calculate_pi.py` to create the Python program. Save each file under its listed name. Results and reports are generated when the workloads run; the container is prepared in step 11.
+
+`researcher` owns these directories. `researcher2` needs a writable output location before saving its own results; its Slurm account does not grant NFS write access. Keep credentials outside the share.
+
+**Check NFS as researcher:** On cn1, write `echo "NFS test" > /shared/project/results/nfs-test.txt`; read the same file from ctl. Use `exit` to return to vagrant before the administrator commands below.
 
 ### Register both researchers with Slurm
 
