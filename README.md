@@ -24,7 +24,8 @@ flowchart TB
 | `ctl` · `192.168.56.10` | Login/submission, `slurmctld`, `slurmdbd`, MariaDB, NFS server |
 | `cn1` · `192.168.56.11` | `slurmd`, Python calculations, OpenMP threads, Apptainer |
 | Munge on both VMs | Authenticate Slurm messages |
-| `researcher` / Slurm account `research` | Run workloads as a regular user and track their jobs |
+| `researcher` / Slurm account `research` | Primary workload and benchmark user |
+| `researcher2` / Slurm account `research` | Additional regular user; matching UID/GID 2001 on both nodes ([setup](docs/setup.md#13-add-researcher2)) |
 
 Files under `/shared/project` live on **ctl**, including files written from cn1. The two VMs' local home directories are not shared.
 
@@ -41,6 +42,7 @@ Files under `/shared/project` live on **ctl**, including files written from cn1.
 | Your goal | Follow |
 |---|---|
 | Rebuild the environment | [Setup guide](docs/setup.md): prerequisites, VM creation, networking, authentication, accounting, storage, and deployment |
+| Add another researcher | [researcher2 setup](docs/setup.md#13-add-researcher2) and [console job test](docs/usage.md#9-use-researcher2) |
 | Use an existing cluster | [Researcher guide](docs/usage.md): submit, monitor, run interactively, and collect results |
 | Repeat the benchmarks | [Experiment guide](docs/experiments.md): one warm-up and five measured runs per configuration |
 | Inspect the submitted evidence | [Results and limitations](docs/results.md), [summary CSVs](reports/), and [40 individual measurements](reports/raw/) |
