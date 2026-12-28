@@ -1,0 +1,36 @@
+# macOS
+.DS_Store
+
+# Local VM state and credentials
+.vagrant/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+slurmdbd.conf
+*-ssh.conf
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+
+# Compiled program
+scripts/pi_openmp
+
+# Container images and installation packages
+*.sif
+*.rpm
+
+# Generated job output
+results/
+*.out
+*.err
+
+# Keep selected CSV reports and raw measurements tracked.
+
+# Deliberately archived local runs and transfer packages
+archive/
+*.zip
+*.tar.gz

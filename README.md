@@ -1,1 +1,99 @@
-# mini-hpc-service
+# Mini HPC Service
+
+A two-VM HPC lab built with **Fedora, Slurm, NFS, OpenMP, and Apptainer**. A researcher logs in to the controller, submits a calculation, and collects results produced on the compute node.
+
+[Build the cluster](docs/setup.md) · [Run jobs](docs/usage.md) · [Explore the experiments](docs/experiments.md) · [View results](docs/results.md) · [Troubleshoot](docs/troubleshooting.md)
+
+## Architecture
+
+```mermaid
+flowchart TB
+    user["Researcher"] --> ctl
+    subgraph host["Mac host · VMware Fusion + Vagrant"]
+        ctl["ctl · login, Slurm controller, accounting"]
+        cn1["cn1 · compute node · 2 vCPUs"]
+        storage["Shared storage · /shared/project · ctl disk"]
+        ctl -->|"Slurm jobs"| cn1
+        ctl --- storage
+        cn1 <-->|"NFS read/write"| storage
+    end
+```
+
+| Component | Responsibility |
+|---|---|
+| `ctl` · `192.168.56.10` | Login/submission, `slurmctld`, `slurmdbd`, MariaDB, NFS server |
+| `cn1` · `192.168.56.11` | `slurmd`, Python calculations, OpenMP threads, Apptainer |
+| Munge on both VMs | Authenticate Slurm messages |
+| `researcher` / Slurm account `research` | Run workloads as a regular user and track their jobs |
+
+Files under `/shared/project` live on **ctl**, including files written from cn1. The two VMs' local home directories are not shared.
+
+## What this project demonstrates
+
+- Batch and interactive Slurm execution with accounting history.
+- Shared storage, matching user IDs, permissions, and persistent mounts.
+- A Python π calculation with JSON output and CSV reporting.
+- Three separate, repeatable performance experiments.
+- A containerized calculation with explicit host-directory binding.
+
+## Start here
+
+| Your goal | Follow |
+|---|---|
+| Rebuild the environment | [Setup guide](docs/setup.md): prerequisites, VM creation, networking, authentication, accounting, storage, and deployment |
+| Use an existing cluster | [Researcher guide](docs/usage.md): submit, monitor, run interactively, and collect results |
+| Repeat the benchmarks | [Experiment guide](docs/experiments.md): one warm-up and five measured runs per configuration |
+| Inspect the submitted evidence | [Results and limitations](docs/results.md), [summary CSVs](reports/), and [40 individual measurements](reports/raw/) |
+| Recalculate the summaries without VMs | Offline command below |
+
+### Explore the results without a cluster
+
+Requires Python 3.10+; no third-party Python packages, Slurm, or VMs are needed:
+
+```bash
+git clone https://github.com/huraaAI/mini-hpc-service.git
+cd mini-hpc-service
+python3 scripts/build_reports.py --from-raw reports/raw --output /tmp/mini-hpc-reports
+```
+
+This validates the 40 included measurements and regenerates three independent summaries. It does **not** rerun the workloads or alter the submitted evidence.
+
+## Measured results
+
+Five measured runs per configuration; the table uses **median calculation time**.
+
+| Experiment | Comparison | Observation |
+|---|---|---|
+| Python workload | 20 million → 100 million steps | 1.730149 s → 8.574395 s; 5× the work took about 4.96× the time |
+| Python execution | Direct / srun / sbatch / container, 100 million steps | 8.584177 / 8.445160 / 8.738076 / 9.194137 s |
+| OpenMP scaling | One → two threads, 5 billion steps | 3.757261 s → 1.922785 s; **1.954× speedup** |
+
+These are observations from one VM-based lab, not universal performance claims. Python timing covers the calculation only: it excludes queueing and launch overhead. Native Python was **3.14.0** and container Python **3.14.11**, so the execution comparison cannot isolate containerization overhead. [Read the methodology and limitations](docs/results.md).
+
+## Requirements
+
+- A host with capacity for two Linux VMs; original host: Apple Silicon Mac.
+- VMware Fusion, Vagrant, VMware provider plugin, and VMware Utility.
+- Two ARM64 Fedora VMs, each with 2 vCPUs and 2 GiB RAM.
+- Internet access during package/image installation and a private network between VMs.
+- Matching Slurm installations, Munge, MariaDB, NFS, GCC/OpenMP, and Apptainer.
+
+The [Vagrantfile](Vagrantfile) pins the original ARM64 box version. Other hosts/providers need an adapted image and configuration. [Setup details](docs/setup.md#1-prerequisites-and-vms).
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| [scripts/](scripts/) | Calculation sources, experiment runners, and report generator |
+| [jobs/](jobs/) | Native Python, OpenMP, and container batch jobs |
+| [config/](config/) | Recorded Slurm/NFS settings and a clearly labeled cgroup example |
+| [reports/](reports/) | Three separate summaries, raw CSV evidence, and environment records |
+| [docs/](docs/) | Build, usage, experiments, results, and troubleshooting guides |
+
+There is one canonical copy of each program. Guides link to code instead of repeating it. Generated job files, compiled binaries, VM state, credentials, and container images are excluded.
+
+## Scope and reproducibility
+
+The submitted workloads ran successfully on the original cluster. Repository paths were normalized to `/shared/project`; documentation and offline reporting were subsequently prepared for publication. The full fresh-build path has not been rerun on a new VM pair. The original `cgroup.conf`, exact RPM artifacts, and image digest were not supplied; the setup guide identifies these gaps and provides adaptation/check points rather than claiming a bit-for-bit rebuild.
+
+Run the direct-execution benchmark only on an authorized, otherwise idle lab node. Use Slurm for normal researcher workloads. This is a teaching cluster, not a hardened multi-tenant production service.
