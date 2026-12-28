@@ -52,8 +52,8 @@ flowchart TB
 | `ctl` · `192.168.56.10` | Login/submission, `slurmctld`, `slurmdbd`, MariaDB, NFS server |
 | `cn1` · `192.168.56.11` | `slurmd`, Python calculations, OpenMP threads, Apptainer |
 | Munge on both VMs | Authenticate Slurm messages |
-| `researcher` / Slurm account `research` | Primary workload and benchmark user |
-| `researcher2` / Slurm account `research` | Additional regular user; matching UID/GID 2001 on both nodes ([setup](docs/setup.md#13-add-researcher2)) |
+| Researchers 1 & 2 (Cluster Users) | Submit and run jobs under the Slurm account research, perform benchmarking, and analyze results. |
+
 
 Files under `/shared/project` live on **ctl**, including files written from cn1. The two VMs' local home directories are not shared.
 
