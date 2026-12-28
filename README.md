@@ -216,12 +216,3 @@ mini-hpc-service/
     ├── experiments.md                 How the experiments were run
     └── results.md                     Results and limitations
 ```
-
-**`jobs/` and `scripts/` serve different purposes:**
-
-| Folder | Purpose | Example |
-|---|---|---|
-| `jobs/` | Slurm batch scripts that define resources, time limits, and the program for one job | `openmp.sh` runs one OpenMP calculation |
-| `scripts/` | Calculation programs and automation that coordinate benchmark runs and process results | `run_openmp.sh` compiles the program and submits repeated jobs with different thread counts |
-
-For example, `scripts/run_openmp.sh` submits `jobs/openmp.sh` repeatedly to test one and two threads, with warm-up and measured runs. This separation keeps individual jobs reusable and experiments repeatable.
