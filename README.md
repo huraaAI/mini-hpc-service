@@ -46,6 +46,18 @@ flowchart TB
     jobs -->|results over NFS| nfs
 ```
 
+
+| Component | Responsibility |
+|---|---|
+| `ctl` · `192.168.56.10` | Login/submission, `slurmctld`, `slurmdbd`, MariaDB, NFS server |
+| `cn1` · `192.168.56.11` | `slurmd`, Python calculations, OpenMP threads, Apptainer |
+| Munge on both VMs | Authenticate Slurm messages |
+| `researcher` / Slurm account `research` | Primary workload and benchmark user |
+| `researcher2` / Slurm account `research` | Additional regular user; matching UID/GID 2001 on both nodes ([setup](docs/setup.md#13-add-researcher2)) |
+
+Files under `/shared/project` live on **ctl**, including files written from cn1. The two VMs' local home directories are not shared.
+
+
 ## 🧰 Tech stack
 
 | Tool | What it does here |
@@ -60,26 +72,6 @@ flowchart TB
 | Python 3 | Pi calculation and the report script |
 | C and OpenMP | Parallel version of the calculation |
 | Apptainer | Runs the Python version in a container |
-
-## ✅ Requirements
-
-| | You need |
-| --- | --- |
-| Computer | 64-bit Intel or AMD processor with virtualization turned on in the BIOS/UEFI (Apple Silicon is not supported) |
-| Memory | 8 GB minimum, with about 5 GB free for the VMs |
-| Disk | About 25 GB free |
-| Software | [VirtualBox 7](https://www.virtualbox.org/wiki/Downloads), [Vagrant](https://developer.hashicorp.com/vagrant/install) and [Git](https://git-scm.com/downloads) |
-| Internet | For the first build |
-
-| Component | Responsibility |
-|---|---|
-| `ctl` · `192.168.56.10` | Login/submission, `slurmctld`, `slurmdbd`, MariaDB, NFS server |
-| `cn1` · `192.168.56.11` | `slurmd`, Python calculations, OpenMP threads, Apptainer |
-| Munge on both VMs | Authenticate Slurm messages |
-| `researcher` / Slurm account `research` | Primary workload and benchmark user |
-| `researcher2` / Slurm account `research` | Additional regular user; matching UID/GID 2001 on both nodes ([setup](docs/setup.md#13-add-researcher2)) |
-
-Files under `/shared/project` live on **ctl**, including files written from cn1. The two VMs' local home directories are not shared.
 
 ## What this project demonstrates
 
