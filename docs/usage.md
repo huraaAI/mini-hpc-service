@@ -111,3 +111,26 @@ scancel JOBID
 `exit` returns to the parent shell. If the shell was started with `sudo su - researcher`, it returns to vagrant. `su - USER` loads a login environment; `su USER` may preserve the previous working directory.
 
 The standalone container job and manual Python job are demonstrations. They do not contribute to the controlled benchmark summaries.
+
+## 9. Use researcher2
+
+After the administrator completes [the matching account and Slurm association](setup.md#13-add-researcher2), switch on **ctl as vagrant**:
+
+```bash
+sudo su - researcher2
+```
+
+Run a console-only job as researcher2:
+
+```bash
+srun --account=research --partition=debug --ntasks=1 --cpus-per-task=1 \
+  --mem=256M --time=00:01:00 --chdir=/tmp \
+  bash -c 'hostname; whoami'
+squeue -u researcher2
+```
+
+Expected job output: `cn1` and `researcher2`. No separate shared working directory is needed for this test. Linux UID/GID 2001 must exist on both VMs; Slurm accounting association alone does not create it.
+
+`researcher2` has no sudo privileges and is not automatically allowed to write the primary researcher's result folders. The batch/container/benchmark examples earlier in this guide use those folders and are intended for `researcher`; do not run them unchanged as researcher2 without configuring an appropriate writable output location. Local home files on ctl and cn1 are not the same shared files.
+
+Use `exit` to return to the previous shell. Run this job test after the performance experiments to avoid interfering with their measurements.

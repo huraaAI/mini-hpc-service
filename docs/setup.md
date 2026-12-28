@@ -417,7 +417,7 @@ sudo find /shared/project/config /shared/project/docs -type d -exec chmod 755 {}
 sudo find /shared/project/config /shared/project/docs -type f -exec chmod 644 {} +
 ```
 
-This is a one-researcher lab permission model. Local copies of system configuration remain administrator-controlled; credentials are never deployed into the share. Setgid controls group inheritance, not the umask or automatic write permission on every new file.
+These workload directories use the primary researcher's group. Adding a second Linux/Slurm user does not automatically grant it write access to these directories. Local copies of system configuration remain administrator-controlled; credentials are never deployed into the share. Setgid controls group inheritance, not the umask or automatic write permission on every new file.
 
 Add the Slurm association on ctl:
 
@@ -493,6 +493,71 @@ findmnt -T /shared/project
 Submit a new researcher job and check `sacct` on ctl. A complete reboot validation was not supplied with the original results; do not claim it has passed until performed.
 
 From the Mac, stop safely with `vagrant halt` and start again with `vagrant up`. Sleeping the host can interrupt VMs and networking. For a long terminal experiment, keep the host awake and the terminal connected.
+
+## 13. Add researcher2
+
+`researcher2` is a second regular Linux user associated with the existing Slurm account `research`. It needs a matching identity on **both ctl and cn1**; creating the account only on ctl causes jobs on cn1 to fail user-name resolution.
+
+### Check availability on both VMs
+
+**Both VMs, as vagrant**:
+
+```bash
+getent passwd researcher2
+getent group researcher2
+getent passwd 2001
+getent group 2001
+```
+
+Proceed only if the name and IDs are unused. If the account already exists, verify its identity and home directory instead of recreating or renumbering it.
+
+### Create the matching account on both VMs
+
+```bash
+sudo groupadd --gid 2001 researcher2
+sudo useradd --uid 2001 --gid researcher2 --create-home \
+  --shell /bin/bash researcher2
+id researcher2
+ls -ld /home/researcher2
+```
+
+Expected UID and primary GID: 2001 on both VMs. Each `/home/researcher2` is local to its VM; the directories are not automatically shared. No separate `/shared/project/researcher2` directory is required or created here.
+
+### Set the password and accounting association on ctl
+
+**ctl, as vagrant**:
+
+```bash
+sudo passwd researcher2
+sudo sacctmgr -i add user researcher2 Account=research Cluster=project
+sudo sacctmgr -i modify user where Name=researcher2 Cluster=project set DefaultAccount=research
+sudo sacctmgr show assoc where Cluster=project User=researcher2 format=Cluster,Account,User
+```
+
+No password is required on cn1 for Slurm job launch. Do not grant sudo privileges. This user joins the same Slurm accounting account, not the first researcher's Linux group.
+
+### Verify scheduled execution
+
+From ctl as vagrant, open a researcher2 login shell:
+
+```bash
+sudo su - researcher2
+```
+
+Inside that shell:
+
+```bash
+srun --account=research --partition=debug --ntasks=1 --cpus-per-task=1 \
+  --mem=256M --time=00:01:00 --chdir=/tmp \
+  bash -c 'hostname; whoami'
+exit
+```
+
+Expected output: `cn1`, then `researcher2`. The test prints to the terminal, creates no shared result directory, and uses `/tmp` as the job working directory. Perform it when benchmark collection has finished.
+
+The first researcher owns the existing workload/result directories. `researcher2` can read accessible project files but cannot assume write access to them. Its private home directories remain separate. If persistent shared outputs are needed later, the administrator must deliberately configure suitable shared write access; do not reuse the primary researcher's fixed output paths without permission.
+
+The earlier failed test reported missing `/home/researcher2` and an unresolved UID 2001 on cn1. The successful retest was not supplied with the benchmark evidence; the commands above are the required verification, not a claim that it already passed. All 40 published benchmark measurements belong to the primary researcher workflow.
 
 ## What to record for your rebuild
 
