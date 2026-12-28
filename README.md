@@ -1,5 +1,12 @@
 ## 💻 Mini HPC Cluster
 
+![SLURM](https://img.shields.io/badge/SLURM-26.05.6-1f6feb)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-E95420?logo=ubuntu&logoColor=white)
+![Vagrant](https://img.shields.io/badge/Vagrant-VirtualBox-1868F2?logo=vagrant&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![OpenMP](https://img.shields.io/badge/C-OpenMP-A8B9CC?logo=c&logoColor=white)
+![Apptainer](https://img.shields.io/badge/Apptainer-1.6.1-2C7BB6)
+
 A two-VM HPC lab built with **Fedora, Slurm, NFS, OpenMP, and Apptainer**. A researcher logs in to the controller, submits a calculation, and collects results produced on the compute node.
 
 [Build the cluster](docs/setup.md) · [Run jobs](docs/usage.md) · [Explore the experiments](docs/experiments.md) · [View results](docs/results.md)
