@@ -55,7 +55,7 @@ flowchart TB
 | Researchers 1 & 2 (Cluster Users) | Submit and run jobs under the Slurm account research, perform benchmarking, and analyze results. |
 
 
-Files under `/shared/project` live on **ctl**, including files written from cn1. The two VMs' local home directories are not shared.
+'/shared/project' is hosted on ctl and shared with cn1 through NFS, providing a common workspace for job scripts and results. Home directories remain local to each node.
 
 
 ## 🧰 Tech stack
