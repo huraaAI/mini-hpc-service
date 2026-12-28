@@ -1,0 +1,2 @@
+ctl:/shared/project /shared/project nfs defaults,_netdev,nofail,x-systemd.automount
+
