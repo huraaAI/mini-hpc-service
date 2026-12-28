@@ -78,16 +78,12 @@ flowchart TB
 | Bash | Automate job submission and repeated benchmark runs |
 
 
-## 🚀 Getting started
+## 📖 Documentation
 
-| Your goal | Follow |
-|---|---|
-| Rebuild the environment | [Setup guide](docs/setup.md): prerequisites, VM creation, networking, authentication, accounting, storage, and deployment |
-| Add another researcher | [researcher2 setup](docs/setup.md#13-add-researcher2) and [console job test](docs/usage.md#9-use-researcher2) |
-| Use an existing cluster | [Researcher guide](docs/usage.md): submit, monitor, run interactively, and collect results |
-| Repeat the benchmarks | [Experiment guide](docs/experiments.md): one warm-up and five measured runs per configuration |
-| Inspect the submitted evidence | [Results and limitations](docs/results.md), [summary CSVs](reports/), and [40 individual measurements](reports/raw/) |
-| Recalculate the summaries without VMs | Offline command below |
+- [Cluster setup](docs/setup.md) — Installation and configuration.
+- [User guide](docs/usage.md) — Job submission, monitoring, and results collection.
+- [Benchmarks](docs/experiments.md) — Experiment design and execution.
+- [Results](docs/results.md) — Performance findings and limitations.
 
 ### Explore the results without a cluster
 
