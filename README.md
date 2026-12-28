@@ -85,18 +85,6 @@ flowchart TB
 - [Benchmarks](docs/experiments.md) — Experiment design and execution.
 - [Results](docs/results.md) — Performance findings and limitations.
 
-### Explore the results without a cluster
-
-Requires Python 3.10+; no third-party Python packages, Slurm, or VMs are needed:
-
-```bash
-git clone https://github.com/huraaAI/mini-hpc-service.git
-cd mini-hpc-service
-python3 scripts/build_reports.py --from-raw reports/raw --output /tmp/mini-hpc-reports
-```
-
-This validates the 40 included measurements and regenerates three independent summaries. It does **not** rerun the workloads or alter the submitted evidence.
-
 ## 📊 Experiments
 
 All programs calculate pi with the midpoint rule: they split the area under 4 / (1 + x²) between 0 and 1 into thin strips and add them up. More steps mean more work for the CPU.
