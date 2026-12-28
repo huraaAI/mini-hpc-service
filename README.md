@@ -11,6 +11,16 @@ A two-VM HPC lab built with **Fedora, Slurm, NFS, OpenMP, and Apptainer**. A res
 
 [Build the cluster](docs/setup.md) · [Run jobs](docs/usage.md) · [Explore the experiments](docs/experiments.md) · [View results](docs/results.md)
 
+## 📌 Summary
+
+A small research team needs a place to submit jobs, monitor them and collect the results. On this cluster, a researcher can:
+
+- log in to the controller over SSH
+- submit batch jobs and open interactive sessions through SLURM
+- run Python, parallel C (OpenMP) and containerized programs
+- find the output in a shared folder that both nodes see
+- turn the measured run times into CSV reports with one script
+
 ## 🧱 Architecture
 
 ```mermaid
