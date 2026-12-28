@@ -1,11 +1,15 @@
 ## 💻 Mini HPC Cluster
 
-![SLURM](https://img.shields.io/badge/SLURM-26.05.6-1f6feb)
-![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04-E95420?logo=ubuntu&logoColor=white)
-![Vagrant](https://img.shields.io/badge/Vagrant-VirtualBox-1868F2?logo=vagrant&logoColor=white)
+![Fedora](https://img.shields.io/badge/Fedora-43-51A2DA?logo=fedora&logoColor=white)
+![Slurm](https://img.shields.io/badge/Slurm-26.11.1-1f6feb)
+![VMware Fusion](https://img.shields.io/badge/VMware-Fusion-607078?logo=vmware&logoColor=white)
+![Vagrant](https://img.shields.io/badge/Vagrant-1868F2?logo=vagrant&logoColor=white)
+![NFS](https://img.shields.io/badge/NFS-Shared_storage-607D8B)
+![Munge](https://img.shields.io/badge/Munge-Authentication-6A5ACD)
+![MariaDB](https://img.shields.io/badge/MariaDB-003545?logo=mariadb&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 ![OpenMP](https://img.shields.io/badge/C-OpenMP-A8B9CC?logo=c&logoColor=white)
-![Apptainer](https://img.shields.io/badge/Apptainer-1.6.1-2C7BB6)
+![Apptainer](https://img.shields.io/badge/Apptainer-2C7BB6)
 
 A lightweight HPC service built with Fedora Linux, Slurm, NFS, OpenMP, and Apptainer for researchers to execute computational workloads, benchmark performance, and evaluate parallel and containerized execution.
 
@@ -62,16 +66,18 @@ flowchart TB
 
 | Tool | What it does here |
 | --- | --- |
-| VirtualBox and Vagrant | Create and set up the two virtual machines |
-| Ubuntu 24.04 | Operating system on both nodes |
-| SLURM 26.05.6 | Schedules and runs jobs, built from source |
-| MUNGE | Proves to each node that a message came from the other |
-| MariaDB and slurmdbd | Store the job history shown by `sacct` |
-| NFS | Shares `/shared/project` from `ctl` to `cn1` |
-| cgroups | Keep each job inside the cores and memory it asked for |
-| Python 3 | Pi calculation and the report script |
-| C and OpenMP | Parallel version of the calculation |
-| Apptainer | Runs the Python version in a container |
+| Fedora Linux 43 (ARM64) | Operating system on both nodes |
+| VMware Fusion and Vagrant | Create and configure the controller and compute VMs |
+| Slurm 26.11.1 | Schedule jobs, allocate resources, and manage batch and interactive execution |
+| Munge | Authenticate Slurm communication between nodes |
+| MariaDB and slurmdbd | Store job accounting records and history queried with `sacct` |
+| NFS | Share `/shared/project` from `ctl` to `cn1` |
+| Linux cgroups | Support job resource isolation through Slurm's cgroup plugins |
+| Python 3 | Run the π calculation, validate measurements, and generate CSV reports |
+| C, GCC, and OpenMP | Compile and run the parallel calculation for thread-scaling benchmarks |
+| Apptainer | Execute the Python workload in a container |
+| Bash | Automate job submission and repeated benchmark runs |
+| SSH | Provide remote access and file transfer between the host and nodes |
 
 ## 🚀 Getting started
 
