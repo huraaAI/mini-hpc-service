@@ -7,7 +7,7 @@
 ![OpenMP](https://img.shields.io/badge/C-OpenMP-A8B9CC?logo=c&logoColor=white)
 ![Apptainer](https://img.shields.io/badge/Apptainer-1.6.1-2C7BB6)
 
-A two-VM HPC lab built with **Fedora, Slurm, NFS, OpenMP, and Apptainer**. A researcher logs in to the controller, submits a calculation, and collects results produced on the compute node.
+A lightweight HPC service built with Fedora Linux, Slurm, NFS, OpenMP, and Apptainer for research workloads and performance evaluation.
 
 [Build the cluster](docs/setup.md) · [Run jobs](docs/usage.md) · [Explore the experiments](docs/experiments.md) · [View results](docs/results.md)
 
