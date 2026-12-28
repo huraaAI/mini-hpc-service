@@ -193,15 +193,15 @@ mini-hpc-service/
 │   ├── exports                        NFS share on ctl
 │   └── cn1-nfs-mount.txt              NFS mount line for cn1's /etc/fstab
 ├── jobs/
-│   ├── python_native.sh               Python job
-│   ├── openmp.sh                      OpenMP job
-│   └── pi_container.sh                Container job (Apptainer)
+│   ├── python_native.sh               Slurm batch job for one native Python calculation
+│   ├── openmp.sh                      Slurm batch job for one OpenMP calculation
+│   └── pi_container.sh                Slurm batch job for one containerized Python calculation
 ├── scripts/
 │   ├── calculate_pi.py                Pi in Python
 │   ├── pi_openmp.c                    Pi in C with OpenMP
-│   ├── run_workload.sh                Experiment 1: workload size
-│   ├── run_execution.sh               Experiment 2: direct, srun, sbatch, container
-│   ├── run_openmp.sh                  Experiment 3: one and two threads
+│   ├── run_workload.sh                Automates Experiment 1: workload sizes and repeated jobs
+│   ├── run_execution.sh               Automates Experiment 2: four execution methods
+│   ├── run_openmp.sh                  Automates Experiment 3: compilation and thread-scaling runs
 │   └── build_reports.py               Checks the results and builds the reports
 ├── reports/
 │   ├── python_workload_summary.csv    Experiment 1 summary
@@ -216,3 +216,12 @@ mini-hpc-service/
     ├── experiments.md                 How the experiments were run
     └── results.md                     Results and limitations
 ```
+
+**`jobs/` and `scripts/` serve different purposes:**
+
+| Folder | Purpose | Example |
+|---|---|---|
+| `jobs/` | Slurm batch scripts that define resources, time limits, and the program for one job | `openmp.sh` runs one OpenMP calculation |
+| `scripts/` | Calculation programs and automation that coordinate benchmark runs and process results | `run_openmp.sh` compiles the program and submits repeated jobs with different thread counts |
+
+For example, `scripts/run_openmp.sh` submits `jobs/openmp.sh` repeatedly to test one and two threads, with warm-up and measured runs. This separation keeps individual jobs reusable and experiments repeatable.
