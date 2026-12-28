@@ -104,6 +104,47 @@ python3 scripts/build_reports.py --from-raw reports/raw --output /tmp/mini-hpc-r
 
 This validates the 40 included measurements and regenerates three independent summaries. It does **not** rerun the workloads or alter the submitted evidence.
 
+## 📊 Experiments
+
+All programs calculate pi with the midpoint rule: they split the area under 4 / (1 + x²) between 0 and 1 into thin strips and add them up. More steps mean more work for the CPU.
+
+| # | Question | What is compared | Steps |
+| --- | --- | --- | --- |
+| 1 | How does run time grow with the workload? | Two workload sizes, Python | 20 million and 100 million |
+| 2 | Do SLURM or a container slow the calculation down? | Direct on `cn1`, `srun`, `sbatch`, container | 100 million |
+| 3 | How much faster are two threads than one? | OpenMP with 1 and 2 threads | 5 billion |
+
+Each case runs 5 times, 40 runs in total. Run them all and build the reports with:
+
+```bash
+bash /shared/project/jobs/run_experiments.sh
+```
+
+The runs go one at a time so they don't compete for the CPU. Allow 10 to 20 minutes. Then [`build_reports.py`](project/src/build_reports.py) checks that all 40 files are there and correct before it writes:
+
+- `reports/python_workload_summary.csv`
+- `reports/python_execution_summary.csv`
+- `reports/openmp_summary.csv`
+- `reports/raw/`, with every single run
+
+Times cover the calculation only. They leave out queue time and container start-up. In experiment 2, the container uses its own Python build, so a small difference can come from Python and not from the container.
+
+## 📈 Results
+
+Median of 5 runs.
+
+| Experiment | Case | Median seconds |
+| --- | --- | --- |
+| Workload | 20 million steps | 1.730149 s |
+| Workload | 100 million steps | 8.574395 s |
+| Execution | Direct | 8.584177 |
+| Execution | `srun` | 8.445160 |
+| Execution | `sbatch` | 8.738076 |
+| Execution | Container | 9.194137 s |
+| OpenMP | 1 thread | 3.757261 s |
+| OpenMP | 2 threads | 1.922785 s |
+
+
 ## 📈 Results
 
 Five measured runs per configuration; the table uses **median calculation time**.
