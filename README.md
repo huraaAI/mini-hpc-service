@@ -7,7 +7,7 @@
 ![OpenMP](https://img.shields.io/badge/C-OpenMP-A8B9CC?logo=c&logoColor=white)
 ![Apptainer](https://img.shields.io/badge/Apptainer-1.6.1-2C7BB6)
 
-A lightweight HPC service built with Fedora Linux, Slurm, NFS, OpenMP, and Apptainer for research workloads and performance evaluation.
+A lightweight HPC service built with Fedora Linux, Slurm, NFS, OpenMP, and Apptainer for researchers to execute computational workloads, benchmark performance, and evaluate parallel and containerized execution.
 
 [Build the cluster](docs/setup.md) · [Run jobs](docs/usage.md) · [Explore the experiments](docs/experiments.md) · [View results](docs/results.md)
 
