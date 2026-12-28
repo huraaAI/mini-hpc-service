@@ -157,7 +157,7 @@ Five measured runs per configuration; the table uses **median calculation time**
 
 These are observations from one VM-based lab, not universal performance claims. Python timing covers the calculation only: it excludes queueing and launch overhead. Native Python was **3.14.0** and container Python **3.14.11**, so the execution comparison cannot isolate containerization overhead. [Read the methodology and limitations](docs/results.md).
 
-## Requirements
+## ✅ Requirements
 
 - A host with capacity for two Linux VMs; original host: Apple Silicon Mac.
 - VMware Fusion, Vagrant, VMware provider plugin, and VMware Utility.
@@ -167,20 +167,38 @@ These are observations from one VM-based lab, not universal performance claims. 
 
 The [Vagrantfile](Vagrantfile) pins the original ARM64 box version. Other hosts/providers need an adapted image and configuration. [Setup details](docs/setup.md#1-prerequisites-and-vms).
 
-## Repository map
+## 🗂️ Project structure
 
-| Path | Contents |
-|---|---|
-| [scripts/](scripts/) | Calculation sources, experiment runners, and report generator |
-| [jobs/](jobs/) | Native Python, OpenMP, and container batch jobs |
-| [config/](config/) | Recorded Slurm/NFS settings and a clearly labeled cgroup example |
-| [reports/](reports/) | Three separate summaries, raw CSV evidence, and environment records |
-| [docs/](docs/) | Build, usage, experiment, and results guides |
-
-There is one canonical copy of each program. Guides link to code instead of repeating it. Generated job files, compiled binaries, VM state, credentials, and container images are excluded.
-
-## Scope and reproducibility
-
-The submitted workloads ran successfully on the original cluster. Repository paths were normalized to `/shared/project`; documentation and offline reporting were subsequently prepared for publication. The full fresh-build path has not been rerun on a new VM pair. The original `cgroup.conf`, exact RPM artifacts, and image digest were not supplied; the setup guide identifies these gaps and provides adaptation/check points rather than claiming a bit-for-bit rebuild.
-
-Run the direct-execution benchmark only on an authorized, otherwise idle lab node. Use Slurm for normal researcher workloads. This is a teaching cluster, not a hardened multi-tenant production service.
+```text
+mini-hpc-service/
+├── README.md                          Project overview
+├── Vagrantfile                        Defines both VMs: addresses, CPUs, memory
+├── .gitignore                         Files that stay out of the repository
+├── config/
+│   ├── slurm.conf                     Main Slurm configuration
+│   ├── exports                        NFS share on ctl
+│   └── cn1-nfs-mount.txt              NFS mount line for cn1's /etc/fstab
+├── jobs/
+│   ├── python_native.sh               Python job
+│   ├── openmp.sh                      OpenMP job
+│   └── pi_container.sh                Container job (Apptainer)
+├── scripts/
+│   ├── calculate_pi.py                Pi in Python
+│   ├── pi_openmp.c                    Pi in C with OpenMP
+│   ├── run_workload.sh                Experiment 1: workload size
+│   ├── run_execution.sh               Experiment 2: direct, srun, sbatch, container
+│   ├── run_openmp.sh                  Experiment 3: one and two threads
+│   └── build_reports.py               Checks the results and builds the reports
+├── reports/
+│   ├── python_workload_summary.csv    Experiment 1 summary
+│   ├── python_execution_summary.csv   Experiment 2 summary
+│   ├── openmp_summary.csv             Experiment 3 summary
+│   ├── python-environment.txt         Python versions used
+│   ├── openmp-compiler.txt            Compiler version used
+│   └── raw/                           All 40 individual measurements
+└── docs/
+    ├── setup.md                       How to build the cluster
+    ├── usage.md                       How to submit and follow jobs
+    ├── experiments.md                 How the experiments were run
+    └── results.md                     Results and limitations
+```
