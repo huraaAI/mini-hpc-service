@@ -87,28 +87,46 @@ flowchart TB
 
 ## 📊 Experiments
 
-All programs calculate pi with the midpoint rule: they split the area under 4 / (1 + x²) between 0 and 1 into thin strips and add them up. More steps mean more work for the CPU.
+Three benchmarks use a numerical π calculation to evaluate workload scaling, execution methods, and parallel performance.
 
-| # | Question | What is compared | Steps |
-| --- | --- | --- | --- |
-| 1 | How does run time grow with the workload? | Two workload sizes, Python | 20 million and 100 million |
-| 2 | Do SLURM or a container slow the calculation down? | Direct on `cn1`, `srun`, `sbatch`, container | 100 million |
-| 3 | How much faster are two threads than one? | OpenMP with 1 and 2 threads | 5 billion |
+| Experiment | Objective | Configurations | Calculation steps |
+|---|---|---|---|
+| **Workload scaling** | Measure how execution time changes as workload increases | Python with two workload sizes | 20 million and 100 million |
+| **Execution comparison** | Compare calculation time across execution methods | Direct execution on `cn1`, `srun`, `sbatch`, and Apptainer through `srun` | 100 million |
+| **Parallel scaling** | Measure the speedup from additional OpenMP threads | C/OpenMP with 1 and 2 threads | 5 billion |
 
-Each case runs 5 times, 40 runs in total. Run them all and build the reports with:
+Each configuration includes **one warm-up run and five measured runs**, producing **40 measured results**. Runs execute sequentially to reduce competition for CPU resources.
+
+**Run the benchmarks**
+
+Run each script separately, allowing it to finish before starting the next:
 
 ```bash
-bash /shared/project/jobs/run_experiments.sh
+bash /shared/project/scripts/run_workload.sh
+bash /shared/project/scripts/run_execution.sh
+bash /shared/project/scripts/run_openmp.sh
 ```
 
-The runs go one at a time so they don't compete for the CPU. Allow 10 to 20 minutes. Then [`build_reports.py`](project/src/build_reports.py) checks that all 40 files are there and correct before it writes:
+The execution comparison script must run on `cn1`, outside an existing Slurm allocation.
 
-- `reports/python_workload_summary.csv`
-- `reports/python_execution_summary.csv`
-- `reports/openmp_summary.csv`
-- `reports/raw/`, with every single run
+**Generate the reports**
 
-Times cover the calculation only. They leave out queue time and container start-up. In experiment 2, the container uses its own Python build, so a small difference can come from Python and not from the container.
+```bash
+python3 /shared/project/scripts/build_reports.py
+```
+
+The reporting script validates the measurements and generates:
+
+| Output | Contents |
+|---|---|
+| `reports/python_workload_summary.csv` | Workload scaling results |
+| `reports/python_execution_summary.csv` | Execution method comparison |
+| `reports/openmp_summary.csv` | Parallel scaling results and speedup |
+| `reports/raw/` | All 40 measured observations |
+
+**Timing scope:** Measurements cover calculation time and exclude queueing and launch overhead. Native and container workloads use different Python builds, so their timing difference cannot be attributed solely to containerization.
+
+See the [experiment guide](docs/experiments.md) for the complete procedure.
 
 ## 📈 Results
 
