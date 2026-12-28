@@ -1,5 +1,0 @@
-# Fresh-build example, not an exported file from the measured cluster.
-# Review against the installed Slurm release and cgroup-v2/systemd setup.
-CgroupPlugin=autodetect
-ConstrainCores=yes
-ConstrainRAMSpace=yes
