@@ -2,7 +2,7 @@
 
 A two-VM HPC lab built with **Fedora, Slurm, NFS, OpenMP, and Apptainer**. A researcher logs in to the controller, submits a calculation, and collects results produced on the compute node.
 
-[Build the cluster](docs/setup.md) · [Run jobs](docs/usage.md) · [Explore the experiments](docs/experiments.md) · [View results](docs/results.md) · [Troubleshoot](docs/troubleshooting.md)
+[Build the cluster](docs/setup.md) · [Run jobs](docs/usage.md) · [Explore the experiments](docs/experiments.md) · [View results](docs/results.md)
 
 ## Architecture
 
@@ -88,7 +88,7 @@ The [Vagrantfile](Vagrantfile) pins the original ARM64 box version. Other hosts/
 | [jobs/](jobs/) | Native Python, OpenMP, and container batch jobs |
 | [config/](config/) | Recorded Slurm/NFS settings and a clearly labeled cgroup example |
 | [reports/](reports/) | Three separate summaries, raw CSV evidence, and environment records |
-| [docs/](docs/) | Build, usage, experiments, results, and troubleshooting guides |
+| [docs/](docs/) | Build, usage, experiment, and results guides |
 
 There is one canonical copy of each program. Guides link to code instead of repeating it. Generated job files, compiled binaries, VM state, credentials, and container images are excluded.
 
