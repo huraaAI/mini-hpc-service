@@ -27,28 +27,7 @@ A small research team needs a place to submit jobs, monitor them and collect the
 
 ## 🧱 Architecture
 
-```mermaid
-flowchart TB
-    user["Researcher's laptop"]
-    subgraph net["Private network 192.168.56.0/24"]
-        subgraph ctl["ctl - controller - 192.168.56.10"]
-            slurmctld["slurmctld: schedules jobs"]
-            slurmdbd["slurmdbd: job accounting"]
-            db[("MariaDB")]
-            nfs[("NFS server: /shared/project")]
-        end
-        subgraph cn1["cn1 - compute node - 192.168.56.11"]
-            slurmd["slurmd: starts jobs"]
-            jobs["Python, OpenMP and Apptainer jobs"]
-        end
-    end
-    user -->|SSH| ctl
-    slurmctld -->|sends jobs| slurmd
-    slurmd --> jobs
-    slurmctld --> slurmdbd
-    slurmdbd --> db
-    jobs -->|results over NFS| nfs
-```
+![Mini HPC cluster architecture](assets/architecture-v2.svg)
 
 
 | Component | Responsibility |
