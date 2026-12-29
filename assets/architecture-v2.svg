@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">Mini HPC Cluster — Architecture</title>
+<desc id="desc">A researcher's laptop accesses ctl over SSH. Within private network 192.168.56.0/24, slurmctld on ctl sends jobs to slurmd on cn1. Slurmd starts Python, OpenMP and Apptainer jobs. Slurmctld connects to slurmdbd, which stores accounting in MariaDB. Jobs write results over NFS to /shared/project hosted on ctl.</desc>
+<defs>
+ <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#59718c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+ <marker id="tealarrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#388d89" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+ <style>text{font-family:Arial,Helvetica,sans-serif;fill:#21354d}.title{font-size:38px;font-weight:700;letter-spacing:-1px}.subtitle{font-size:20px;fill:#718094}.node{font-size:30px;font-weight:700}.ip{font-family:monospace;font-size:20px;fill:#718094}.label{font-size:23px;font-weight:700}.detail{font-size:20px;fill:#718094}.wire{fill:none;stroke:#59718c;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}.result{fill:none;stroke:#388d89;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#tealarrow)}.edge{font-size:18px;font-weight:600;fill:#59718c}</style>
+</defs>
+<rect width="1600" height="1000" fill="#ffffff"/>
+<text x="64" y="74" class="title">Mini HPC Cluster</text>
+<text x="65" y="108" class="subtitle">Architecture overview</text>
+<!-- External access -->
+<rect x="95" y="145" width="300" height="78" rx="16" fill="#f5f7fa" stroke="#dce3ec" stroke-width="1.5"/>
+<g transform="translate(117 164)" fill="none" stroke="#59718c" stroke-width="2.2" stroke-linejoin="round"><rect x="0" y="0" width="40" height="27" rx="3"/><path d="M-5 34H45L40 27H0Z"/></g>
+<text x="178" y="191" font-size="22" font-weight="600">Researcher's laptop</text>
+<!-- Network boundary -->
+<rect x="50" y="265" width="1500" height="675" rx="24" fill="#f8fafc" stroke="#dce4ed" stroke-width="1.5"/>
+<rect x="1040" y="246" width="475" height="40" rx="20" fill="#ffffff" stroke="#dce4ed"/>
+<text x="1277" y="272" text-anchor="middle" font-size="18" fill="#718094">Private network · 192.168.56.0/24</text>
+<!-- Node cards -->
+<rect x="90" y="325" width="630" height="530" rx="20" fill="#ffffff" stroke="#ccd9e9" stroke-width="1.6"/>
+<rect x="880" y="325" width="630" height="530" rx="20" fill="#ffffff" stroke="#c8dedb" stroke-width="1.6"/>
+<circle cx="130" cy="368" r="6" fill="#5b7fad"/><text x="150" y="378" class="node">ctl</text><text x="211" y="376" font-size="22" fill="#718094">Controller</text>
+<text x="680" y="376" text-anchor="end" class="ip">192.168.56.10</text>
+<circle cx="920" cy="368" r="6" fill="#388d89"/><text x="940" y="378" class="node">cn1</text><text x="1014" y="376" font-size="22" fill="#718094">Compute node</text>
+<text x="1470" y="409" text-anchor="end" class="ip">192.168.56.11</text>
+<!-- Access arrow -->
+<path d="M245 223V325" class="wire"/><rect x="258" y="235" width="55" height="30" rx="7" fill="#ffffff"/><text x="269" y="257" class="edge">SSH</text>
+<!-- Scheduler and compute daemon -->
+<rect x="130" y="435" width="520" height="90" rx="14" fill="#eef3fb" stroke="#d7e2f1"/>
+<text x="155" y="474" class="label">slurmctld</text><text x="155" y="503" class="detail">Schedules jobs</text>
+<rect x="930" y="435" width="520" height="90" rx="14" fill="#edf7f5" stroke="#d1e8e2"/>
+<text x="955" y="474" class="label">slurmd</text><text x="955" y="503" class="detail">Starts jobs</text>
+<path d="M650 480H930" class="wire"/>
+<rect x="736" y="442" width="108" height="29" rx="8" fill="#f8fafc"/><text x="790" y="463" text-anchor="middle" class="edge">Sends jobs</text>
+<!-- Accounting branch -->
+<path d="M390 525V551Q390 561 380 561H255Q245 561 245 571V590" class="wire"/>
+<rect x="130" y="590" width="230" height="95" rx="14" fill="#f5f7fb" stroke="#dce4ee"/>
+<text x="150" y="630" class="label">slurmdbd</text><text x="150" y="659" class="detail">Job accounting</text>
+<path d="M360 637H410" class="wire"/>
+<rect x="410" y="590" width="240" height="95" rx="14" fill="#f5f7fb" stroke="#dce4ee"/>
+<text x="435" y="645" class="label">MariaDB</text>
+<!-- Workloads -->
+<path d="M1190 525V600" class="wire"/>
+<rect x="930" y="600" width="520" height="140" rx="14" fill="#edf7f5" stroke="#d1e8e2"/>
+<text x="955" y="646" class="label">Compute workloads</text>
+<text x="955" y="686" font-size="23" fill="#4c7776">Python · OpenMP · Apptainer</text>
+<!-- Shared storage -->
+<rect x="130" y="740" width="520" height="85" rx="14" fill="#f2f6fb" stroke="#d7e2f1"/>
+<text x="155" y="775" class="label">NFS server</text><text x="155" y="804" font-family="monospace" font-size="20" fill="#718094">/shared/project</text>
+<!-- Results route stays below both node cards -->
+<path d="M1190 740V882Q1190 895 1177 895H403Q390 895 390 882V825" class="result"/>
+<rect x="681" y="876" width="218" height="36" rx="10" fill="#f8fafc"/>
+<text x="790" y="900" text-anchor="middle" font-size="19" font-weight="600" fill="#388d89">Results over NFS</text>
+</svg>
