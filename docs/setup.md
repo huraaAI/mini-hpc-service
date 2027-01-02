@@ -342,8 +342,9 @@ scp -F /tmp/mini-hpc-cn1-ssh.conf config/slurm.conf cn1:/home/vagrant/slurm.conf
 sudo install -d -m 755 /etc/slurm
 sudo install -o root -g root -m 644 /home/vagrant/slurm.conf /etc/slurm/slurm.conf
 ```
-Match the node topology to `slurmd -C` and leave RAM for the OS. The recorded configuration uses 2 CPUs, `RealMemory=1700`, partition `debug`, and `SrunPortRange=60001-60010`.
-The configuration uses cgroup plugins. Configure `/etc/slurm/cgroup.conf` on cn1 and any host requiring it, using the [documentation matching your Slurm version](https://slurm.schedmd.com/cgroup.conf.html). Check systemd delegation and test resource enforcement before relying on it.
+Check the compute node’s resources with slurmd -C and adjust slurm.conf accordingly. 
+
+This project uses 2 CPUs and allocates 1,700 MB of memory to jobs. Configure cgroup.conf on cn1 to support the resource-control plugins enabled in slurm.conf.
 
 **Run on:** `ctl` · **User:** `vagrant`
 Prepare service directories:
