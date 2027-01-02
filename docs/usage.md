@@ -100,7 +100,11 @@ Apptainer supplies Python; Slurm supplies resources; NFS supplies the code and p
 
 ## 6. Run OpenMP
 
-Use the [OpenMP experiment runner](../scripts/run_openmp.sh) to compile and collect comparable one-/two-thread runs. See [experiments](experiments.md). Merely requesting two CPUs for the sequential Python program does not parallelize it.
+Run the OpenMP experiment to compare one and two threads:
+
+```bash
+bash /shared/project/scripts/run_openmp.sh
+```
 
 ## 7. Cancel a job
 
@@ -110,6 +114,4 @@ scancel JOBID
 
 ## 8. Finish the session
 
-`exit` returns to the parent shell. If the shell was started with `sudo su - researcher`, it returns to vagrant. `su - USER` loads a login environment; `su USER` may preserve the previous working directory.
-
-The standalone container job and manual Python job are demonstrations. They do not contribute to the controlled benchmark summaries.
+Run `exit` to leave the researcher session and return to vagrant.
