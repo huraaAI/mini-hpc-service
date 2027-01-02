@@ -166,8 +166,7 @@ Set login passwords:
 sudo passwd researcher
 sudo passwd researcher2
 ```
-Neither researcher needs sudo access or a password on cn1 for Slurm job launch. Home directories stay local to each node. Both users are associated with Slurm account `research` in [step 11](#11-register-researchers-with-slurm); this does not make them members of the same Linux group.
-
+Neither researcher needs sudo access or a password on cn1 for Slurm job launch. Home directories stay local to each node. Both users are associated with Slurm account `research` in [step 11](#11-register-researchers-with-slurm).
 ## 4. Install cluster software
 Install the services and tools required by each node.
 Use **one Slurm installation method** and the same version on both nodes.
