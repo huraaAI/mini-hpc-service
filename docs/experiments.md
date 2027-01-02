@@ -1,112 +1,122 @@
-# Three separate experiments
+# Experiments
 
 [← README](../README.md) · [Recorded results](results.md)
 
-Each experiment changes one main factor. All computation happens on cn1. One warm-up per configuration is saved separately and excluded; five measured runs are retained. Runs are sequential and the configuration order alternates or rotates to reduce order bias.
+Three experiments use a numerical π calculation to examine workload size, execution methods, and parallel performance. The step count controls how many iterations the calculation performs: more steps mean more work.
+
+All calculations run on `cn1`. Each configuration has **one warm-up and five measured runs**, producing **40 measured results** in total. Warm-ups are saved separately and excluded from the summaries. Runs execute sequentially, with the configuration order alternating or rotating to reduce order effects.
+
+**Timing:** Measurements cover calculation time only. They exclude compilation, job submission, queueing, and program or container startup.
 
 ## Common preparation
 
-- Complete [setup](setup.md) and deploy at `/shared/project`.
-- Use the `researcher` account.
-- Keep the Mac awake, the VMs running, and the terminal connected.
-- Check `squeue`; do not submit other work during the experiment.
-- Use an otherwise idle host/node. An empty Slurm queue does not detect other non-Slurm activity or prevent another user from submitting work later.
-- Do not change source, compiler flags, VM resources, or software during a collection.
-- The runners intentionally refuse to overwrite an existing experiment directory.
+- Complete [setup](setup.md), including the files and container under `/shared/project`.
+- Run the commands as `researcher`, outside an existing Slurm allocation.
+- Keep the Mac awake, both VMs running, and the terminal connected.
+- Check `squeue` and keep the host and compute node otherwise idle. Run one experiment at a time.
+- Keep the code, compiler flags, software, and VM resources unchanged throughout the experiments.
 
-The supplied durations were chosen after a 100-million-step Python pilot took about 8.8 seconds. A different machine may need recalibration; if sizes change, update report validation and label the new experiment separately.
+The runners refuse to overwrite an existing experiment directory. Preserve previous results before repeating an experiment. If you change workload sizes, update the report validation and keep the new results separate from the published measurements.
 
 ## 1. Python workload size
 
-**Question:** how does calculation size affect runtime?
+**Question:** How does calculation time change when the workload increases?
 
-| Fixed | Changed |
+| Setting | Configuration |
 |---|---|
-| Native Python, batch execution, one CPU, cn1 | 20 million vs 100 million steps |
+| Program | [Python π calculation](../scripts/calculate_pi.py) |
+| Execution | Slurm batch job on `cn1`, one CPU |
+| Compared | 20 million and 100 million steps |
 
-**ctl, researcher, outside a Slurm allocation**:
+**Run on:** `ctl` · **User:** `researcher`
 
 ```bash
 bash /shared/project/scripts/run_workload.sh
 ```
 
-[Runner](../scripts/run_workload.sh) → [batch job](../jobs/python_native.sh) → [calculation](../scripts/calculate_pi.py).
+The [runner](../scripts/run_workload.sh) submits the [Python batch job](../jobs/python_native.sh) for each workload size.
 
-Expected: 2 warm-ups and **10 measured JSON files** under `results/python_workload/`.
+**Output:** Two warm-ups and **10 measured JSON files** under `results/python_workload/`.
 
 ## 2. Python execution methods
 
-**Question:** how does calculation time differ between execution environments?
+**Question:** How does calculation time differ between execution methods?
+
+All methods run the Python calculation with **100 million steps** on `cn1`.
 
 | Method | Execution |
 |---|---|
-| `direct` | Native Python without a Slurm allocation |
+| Direct | Native Python outside Slurm |
 | `srun` | Native Python in a foreground Slurm task |
-| `sbatch` | Native Python in a batch job (which launches an srun step) |
-| `container` | Container Python through srun and Apptainer |
+| `sbatch` | Native Python in a batch job using `srun` |
+| Container | Python inside Apptainer through `srun` |
 
-All use 100 million steps. Scheduled cases request one CPU and 256 MB. Direct Python remains a sequential process but is not contained by a Slurm CPU/memory allocation.
+Scheduled runs request **one CPU and 256 MB RAM**. Direct execution runs without a Slurm resource allocation. The recorded native and container Python versions were **3.14.0** and **3.14.11**, respectively.
 
-**cn1, researcher, outside a Slurm allocation**:
+**Run on:** `cn1` · **User:** `researcher`
+
+If you connect through Vagrant as `vagrant`, switch with `sudo su - researcher` first.
 
 ```bash
 bash /shared/project/scripts/run_execution.sh
 ```
 
-[Runner](../scripts/run_execution.sh). If entering cn1 through Vagrant as vagrant, use `sudo su - researcher` first. Do **not** wrap the entire runner in `srun` or `sbatch`: its direct case must be outside Slurm.
+Run the [runner](../scripts/run_execution.sh) directly, outside an existing allocation. Do not launch it through `srun` or `sbatch`, because the direct case must run outside Slurm.
 
-Expected: 4 warm-ups and **20 measured JSON files** under `results/python_execution/`, plus `environment.txt`.
-
-**Timing scope:** JSON measures only the calculation, not submission, queueing, Python startup, or Apptainer startup. `sbatch --wait` serializes runs; submission-to-completion time is not recorded.
-
-Native Python was 3.14.0 and container Python 3.14.11. Both builds and supporting libraries can differ. This is an execution-environment comparison, not an isolated container-overhead measurement.
+**Output:** Four warm-ups and **20 measured JSON files** under `results/python_execution/`, plus `environment.txt`.
 
 ## 3. OpenMP scaling
 
-**Question:** does dividing the same C calculation between two threads reduce runtime?
+**Question:** How much faster is the calculation with two threads instead of one?
 
-| Fixed | Changed |
+| Setting | Configuration |
 |---|---|
-| 5 billion steps, C/OpenMP, compiler flags, cn1 | One CPU/thread vs two CPUs/threads |
+| Program | [C/OpenMP π calculation](../scripts/pi_openmp.c) |
+| Workload | 5 billion steps |
+| Compilation | `gcc -O2 -fopenmp` |
+| Compared | One CPU/thread and two CPUs/threads on `cn1` |
 
-**ctl, researcher, outside a Slurm allocation**:
+**Run on:** `ctl` · **User:** `researcher`
 
 ```bash
 bash /shared/project/scripts/run_openmp.sh
 ```
 
-[Runner](../scripts/run_openmp.sh) compiles [the program](../scripts/pi_openmp.c) on cn1 with `gcc -O2 -fopenmp`, then submits [the job](../jobs/openmp.sh). Compilation time is excluded.
+The [runner](../scripts/run_openmp.sh) compiles the program on `cn1`, then submits the [OpenMP batch job](../jobs/openmp.sh). Both configurations use the same executable and workload.
 
-`OMP_NUM_THREADS` matches `SLURM_CPUS_PER_TASK`. `OMP_DYNAMIC=FALSE` prevents automatic reduction of the requested team size. Core placement/binding and Slurm task affinity depend on the node topology and configuration; the program records its actual thread count for validation.
+The job sets `OMP_NUM_THREADS` to the allocated CPU count and disables automatic thread-count adjustment with `OMP_DYNAMIC=FALSE`. The program records the actual number of threads used. Both threads run on the same compute node.
 
-Expected: 2 warm-ups and **10 measured single-row CSV files** under `results/openmp/`, plus `compiler.txt`.
-
-No second compute VM is needed: OpenMP uses shared-memory threads on one node. Multiple independent copies of a program are a throughput experiment, not the same as parallelizing a single calculation.
+**Output:** Two warm-ups and **10 measured single-row CSV files** under `results/openmp/`, plus `compiler.txt`.
 
 ## 4. Generate one summary per experiment
 
-After all three finish, **ctl, researcher**:
+After all three experiments finish, generate the reports.
+
+**Run on:** `ctl` · **User:** `researcher`
 
 ```bash
 python3 /shared/project/scripts/build_reports.py
 ```
 
-The [report generator](../scripts/build_reports.py) validates:
+The [report generator](../scripts/build_reports.py) checks all **40 measurements** for the expected configurations and filenames, duplicate runs, workload sizes, OpenMP thread counts, plausible π estimates, and positive finite timings. It also checks that Python results report `cn1` as their hostname. Validation stops if a measurement is missing or invalid.
 
-- Exactly the expected 10 + 20 + 10 measured results and filenames.
-- No duplicate configurations/runs.
-- Workload sizes, reported OpenMP thread counts, finite positive times.
-- A plausible π estimate and recorded Python hostname `cn1`.
+| Summary | Measured runs |
+|---|---:|
+| `reports/python_workload_summary.csv` | 10 |
+| `reports/python_execution_summary.csv` | 20 |
+| `reports/openmp_summary.csv` | 10 |
 
-It then saves three independent summaries and three supporting raw CSVs under `reports/`. A bad measurement stops validation; do not silently discard it to make a report pass.
+Supporting raw CSVs are saved under `reports/raw/`.
 
 | Column | Meaning |
 |---|---|
-| `runs` | Five measured runs per configuration |
-| `median_seconds` | Main comparison statistic |
-| `mean_seconds` | Arithmetic average |
-| `min_seconds`, `max_seconds` | Observed range |
+| `runs` | Number of measured runs per configuration |
+| `median_seconds` | Main timing comparison |
+| `mean_seconds` | Average calculation time |
+| `min_seconds`, `max_seconds` | Observed timing range |
 | `stdev_seconds` | Sample standard deviation |
-| `speedup_vs_one_thread` | OpenMP one-thread median / this configuration's median |
+| `speedup_vs_one_thread` | One-thread median divided by the current configuration's median |
 
-`threads=1` in Python raw CSVs describes the sequential workload design; it is not a measured Python thread count. OpenMP thread counts are measured. OpenMP hostname fields remain blank because those original outputs did not record hostnames.
+In the raw CSVs, Python `threads=1` describes the sequential program; OpenMP thread counts are measured. OpenMP hostname fields are blank because the original program output did not record them.
+
+See [recorded results](results.md) for the tables and answers to each experiment's question.
