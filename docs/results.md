@@ -2,7 +2,11 @@
 
 [← README](../README.md) · [Methodology](experiments.md)
 
-These results are from the original VM lab. They are **calculation times**, not end-to-end service latency. Every configuration has five measured runs; warm-ups and the calibration pilot are excluded.
+These results are from the original VM lab. 
+
+They are **calculation times**, not end-to-end service latency. 
+
+Every configuration has five measured runs; warm-ups and the calibration pilot are excluded.
 
 ## 1. Python workload size
 
