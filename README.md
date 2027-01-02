@@ -63,6 +63,7 @@ A small research team needs a place to submit jobs, monitor them and collect the
 - [User guide](docs/usage.md) — Job submission, monitoring, and results collection.
 - [Benchmarks](docs/experiments.md) — Experiment design and execution.
 - [Results](docs/results.md) — Performance findings and limitations.
+- [Troubleshooting](docs/troubleshooting.md) — Build issues, causes, and fixes.
 
 ## 📊 Experiments
 
@@ -193,5 +194,6 @@ mini-hpc-service/
     ├── setup.md                       How to build the cluster
     ├── usage.md                       How to submit and follow jobs
     ├── experiments.md                 How the experiments were run
-    └── results.md                     Results and limitations
+    ├── results.md                     Results and limitations
+    └── troubleshooting.md             Build issues, causes, and fixes
 ```
