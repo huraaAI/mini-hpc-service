@@ -24,10 +24,3 @@ The cluster ID repair addressed a specific initial-setup mismatch. It did not re
 
 The [shared-storage setup](setup.md#9-configure-shared-storage) includes this sequence. Its application to the original incident has not been confirmed.
 
-## Additional correction: researcher2 write access
-
-| Problem | Cause | Documented fix |
-|---|---|---|
-| **`researcher2` lacked write access to the shared result folders** | Slurm account membership did not grant Linux filesystem permissions. | Add `researcher2` to the Linux group `researcher` on both nodes, configure shared group permissions and default ACLs on `ctl`, then start a new login session. |
-
-The [account setup](setup.md#3-create-linux-accounts) and [workspace setup](setup.md#10-prepare-the-project-workspace) include the changes and write tests for both researchers. The instructions have been updated; applying and testing this correction on the existing VMs has not been confirmed.
