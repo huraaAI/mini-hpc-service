@@ -36,34 +36,35 @@ squeue -u researcher
 
 ## 3. Submit a Python batch job
 
-The [native job](../jobs/python_native.sh) takes a step count and an absolute JSON output path:
+On `ctl`, as a researcher, submit the [Python job](../jobs/python_native.sh) with 100 million steps:
 
 ```bash
-mkdir -p /shared/project/results/manual
-sbatch --output=/shared/project/results/manual/python-%j.out \
+sbatch --output=/shared/project/results/python-%j.out \
   /shared/project/jobs/python_native.sh \
-  100000000 /shared/project/results/manual/python.json
+  100000000 "/shared/project/results/python-${USER}.json"
 ```
 
-Record the returned job ID. Use a different JSON filename for each manual submission to avoid overwriting it.
+Record the returned job ID. Replace `JOBID` below with that number:
 
 ```bash
-squeue -u researcher
+squeue -u "$USER"
 sacct -j JOBID --format=JobID,JobName,State,ExitCode,Elapsed
-cat /shared/project/results/manual/python.json
-cat /shared/project/results/manual/python-JOBID.out
 ```
 
-Replace `JOBID` with the actual number. Expected completion: `COMPLETED`, `0:0`. The JSON hostname should be `cn1`, and π should be close to 3.14159.
+After the job finishes, read its results:
 
-- `.out` captures the running job's printed output and, by default, errors.
-- `.json` is explicitly written by Python and holds structured numerical data.
-- Running `sbatch` on ctl submits the job; the batch script executes on cn1.
-- `--mem` requests memory; it does not specify the program's actual measured usage.
+```bash
+cat "/shared/project/results/python-${USER}.json"
+cat /shared/project/results/python-JOBID.out
+```
 
-## 4. Open an interactive allocation
+Expected: state `COMPLETED`, exit code `0:0`, hostname `cn1`, and π close to 3.14159. The `.out` file contains job messages; the `.json` file contains calculation results.
 
-**ctl, as researcher**:
+Use a different JSON filename when submitting another job to preserve previous results.
+
+## 4. Run an interactive job
+
+On `ctl`, as a researcher, request an interactive shell on the compute node:
 
 ```bash
 srun --account=research --partition=debug --nodes=1 --ntasks=1 \
@@ -71,32 +72,36 @@ srun --account=research --partition=debug --nodes=1 --ntasks=1 \
   --chdir=/shared/project --pty bash
 ```
 
-Inside the allocated shell:
+Inside the shell, check the node and job ID, then run the Python program:
 
 ```bash
 hostname
 echo "$SLURM_JOB_ID"
+mkdir -p /shared/project/results/manual
 python3 /shared/project/scripts/calculate_pi.py --steps 1000000 \
   --output "/shared/project/results/manual/interactive-${SLURM_JOB_ID}.json"
 exit
 ```
 
-The five-minute limit was explicitly requested. The shell ends when you exit or the time limit is reached. Plain `python3` runs on the machine where it is typed; inside this shell that machine is cn1.
+The program runs on `cn1` and saves its result in shared storage. Run `exit` to return to `ctl`; the session also ends when its five-minute limit is reached.
 
 ## 5. Run a container job
 
-The [container job](../jobs/pi_container.sh) uses `containers/python314.sif`, prepared during setup:
+Submit the [container job](../jobs/pi_container.sh), which uses the Apptainer image prepared during setup:
 
 ```bash
 sbatch /shared/project/jobs/pi_container.sh
+```
+
+Replace `JOBID` with the returned job ID. After the job finishes, check its status and results:
+
+```bash
 sacct -j JOBID --format=JobID,State,ExitCode
 cat /shared/project/results/container-JOBID.out
 cat /shared/project/results/pi-container-JOBID.json
 ```
 
-Apptainer supplies Python; Slurm supplies resources; NFS supplies the code and persistent results. The bind `HOST_PATH:CONTAINER_PATH` exposes the original shared directory without copying it into the image.
-
-`srun` inside the batch script creates an application step within the existing allocation, not another independent job. Accounting may show `.batch` and `.0` rows.
+The job runs Python inside Apptainer on `cn1` and saves its results in `/shared/project/results`.
 
 ## 6. Run OpenMP
 
