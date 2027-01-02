@@ -13,7 +13,7 @@
 
 A lightweight HPC service built with Fedora Linux, Slurm, NFS, OpenMP, and Apptainer for researchers to execute computational workloads, benchmark performance, and evaluate parallel and containerized execution.
 
-[Build the cluster](docs/setup.md) · [Run jobs](docs/usage.md) · [Explore the experiments](docs/experiments.md) · [View results](docs/results.md)
+[Build the cluster](docs/setup.md) · [Run jobs](docs/usage.md) · [Explore the experiments](docs/experiments.md) · [View results](docs/results.md) · [Troubleshooting](docs/troubleshooting.md)
 
 ## 📌 Summary
 
