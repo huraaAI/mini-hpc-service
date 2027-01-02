@@ -114,7 +114,7 @@ The standalone container job and manual Python job are demonstrations. They do n
 
 ## 9. Use researcher2
 
-After the administrator completes [the matching account and Slurm association](setup.md#13-add-researcher2), switch on **ctl as vagrant**:
+After the administrator completes [Linux account creation](setup.md#3-create-linux-accounts) and [Slurm registration](setup.md#11-register-researchers-with-slurm), switch on **ctl as vagrant**:
 
 ```bash
 sudo su - researcher2
