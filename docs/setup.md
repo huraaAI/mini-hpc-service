@@ -407,6 +407,7 @@ sudo firewall-cmd --zone=hpc --list-all
 |---|---|
 | ctl | `sudo systemctl enable --now slurmctld` |
 | cn1 | `sudo systemctl enable --now slurmd` |
+
 Check service status; use `journalctl -u SERVICE -b` if startup fails. The callback range supports `srun` from either node. This guide uses NFSv4; NFSv3 needs additional ports.
 
 <a id="9-share-project-storage-with-nfs"></a>
