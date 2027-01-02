@@ -19,7 +19,9 @@ sudo su - researcher
 cd /shared/project
 ```
 
-`researcher` is a Linux user; `research` is its Slurm accounting account. A Linux account must exist with matching UID/GID on both nodes. The researcher does not need sudo privileges.
+This guide applies to both `researcher` and `researcher2`. The examples use `researcher`; to use the second account, switch with `sudo su - researcher2` and replace the username in commands such as `squeue -u researcher`.
+
+Both Linux users submit jobs under the Slurm account `research` and can write to `/shared/project` after [workspace permissions](setup.md#10-prepare-the-project-workspace) are configured. Neither needs sudo privileges. Use distinct output filenames for each user's runs, and run performance experiments sequentially.
 
 ## 2. Check resources
 
@@ -111,26 +113,3 @@ scancel JOBID
 `exit` returns to the parent shell. If the shell was started with `sudo su - researcher`, it returns to vagrant. `su - USER` loads a login environment; `su USER` may preserve the previous working directory.
 
 The standalone container job and manual Python job are demonstrations. They do not contribute to the controlled benchmark summaries.
-
-## 9. Use researcher2
-
-After the administrator completes [Linux account creation](setup.md#3-create-linux-accounts) and [Slurm registration](setup.md#11-register-researchers-with-slurm), switch on **ctl as vagrant**:
-
-```bash
-sudo su - researcher2
-```
-
-Run a job and save its output in the shared workspace:
-
-```bash
-srun --account=research --partition=debug --ntasks=1 --cpus-per-task=1 \
-  --mem=256M --time=00:01:00 --chdir=/shared/project \
-  bash -c 'hostname; whoami; echo "$USER job write OK" > /shared/project/results/job-write-researcher2.txt'
-squeue -u researcher2
-```
-
-Expected job output: `cn1` and `researcher2`. Confirm the saved file with `cat /shared/project/results/job-write-researcher2.txt`. Linux UID/GID 2001 must exist on both VMs; Slurm accounting association alone does not create it.
-
-Both researchers can write to `/shared/project` after the administrator configures [workspace permissions](setup.md#10-prepare-the-project-workspace). `researcher2` has no sudo privileges. Use distinct output filenames or directories for each user's runs; benchmark runners refuse to overwrite existing experiment directories. Run benchmarks sequentially. Home directories remain local to each node.
-
-Use `exit` to return to the previous shell. Run this job test after the performance experiments to avoid interfering with their measurements.
