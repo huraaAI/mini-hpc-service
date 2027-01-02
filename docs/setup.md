@@ -130,7 +130,9 @@ Use matching Linux identities so Slurm and NFS recognize the same users.
 | `slurm` | 1002 / 1002 | Slurm services |
 | `researcher` | 2000 / 2000 | Cluster user |
 | `researcher2` | 2001 / 2001 | Cluster user |
-Check the names and numeric IDs with `getent passwd NAME_OR_ID` and `getent group NAME_OR_ID`. Create accounts only when those names and IDs are unused:
+
+Check the names and numeric IDs with `getent passwd NAME_OR_ID` and `getent group NAME_OR_ID`. 
+Create accounts only when those names and IDs are unused:
 
 ```bash
 sudo groupadd --gid 1001 munge
