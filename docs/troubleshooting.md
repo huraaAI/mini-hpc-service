@@ -12,15 +12,9 @@ Issues encountered while building the cluster, their causes, and the fixes recor
 | **The VMs could not access the internet** | A default route on the private network competed with the NAT route. | Removed the private network's default route so internet traffic used NAT while communication between nodes used the private network. |
 | **NetworkManager could not save the connection configuration** | The connection file had an incorrect SELinux label. | Restored the expected label with `restorecon`, allowing NetworkManager to save the configuration. |
 | **`cn1` could not mount the NFS share** | The controller's firewall blocked NFS traffic. | Allowed NFS traffic through the firewall and mounted `/shared/project` successfully on `cn1`. |
+| **Automount reported “already a mount point”** | `/shared/project` was already mounted manually when the automount service started. | Left the shared directory, unmounted the manual mount, started `shared-project.automount`, and verified access to `/shared/project`. |
 | **Slurm failed after accounting was enabled** | The cluster ID saved by the controller differed from the ID registered in the accounting database. | Removed the conflicting cluster ID state marker and restarted `slurmctld`; the controller started successfully. |
 
 The cluster ID repair addressed a specific initial-setup mismatch. It did not require deleting the entire Slurm state directory.
 
-## NFS automount conflict
-
-| Problem | Cause | Documented fix |
-|---|---|---|
-| **Automount reported “already a mount point”** | `/shared/project` was already mounted manually when the automount service started. | Leave the shared directory, unmount the manual mount, then start `shared-project.automount` and access the directory to trigger mounting. |
-
-The [shared-storage setup](setup.md#9-configure-shared-storage) includes this sequence. Its application to the original incident has not been confirmed.
-
+See the [shared-storage setup](setup.md#9-configure-shared-storage) for the automount sequence.
