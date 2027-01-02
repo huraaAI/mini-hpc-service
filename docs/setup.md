@@ -149,6 +149,14 @@ sudo useradd --uid 2001 --gid researcher2 --create-home \
   --shell /bin/bash researcher2
 ```
 
+Add `researcher2` to the shared Linux group on **both nodes**:
+
+```bash
+sudo usermod -aG researcher researcher2
+```
+
+Start a new login session after changing group membership. The Linux group `researcher` grants workspace access; the Slurm account `research` tracks jobs.
+
 **Verify — both nodes**
 
 ```bash
@@ -478,7 +486,14 @@ sudo chown vagrant:researcher /shared/project
 sudo chmod 2775 /shared/project
 sudo chown researcher:researcher /shared/project/{scripts,jobs,results,reports,containers}
 sudo chmod 2775 /shared/project/{scripts,jobs,results,reports,containers}
+sudo dnf install -y acl
+sudo chgrp -R researcher /shared/project
+sudo chmod -R g+rwX /shared/project
+sudo find /shared/project -type d -exec chmod g+s {} +
+sudo find /shared/project -type d -exec setfacl -m d:u::rwx,d:g::rwx,d:m::rwx,d:o::rx {} +
 ```
+
+Both researchers can write through the Linux group `researcher`. Setgid keeps new files in that group; default ACLs keep ordinary new files and directories group-writable. These commands also update existing workspace contents.
 
 **Run on:** `ctl` · **User:** `vagrant` → `researcher`
 Switch to `researcher` and create the files with a text editor:
@@ -496,9 +511,24 @@ Use the repository files as references:
 
 For example, use `nano scripts/calculate_pi.py` to create the Python program. Save each file under its listed name. Results and reports are generated when the workloads run; the container is prepared in [step 12](#12-prepare-the-python-container).
 
-`researcher` owns these directories. `researcher2` needs a writable output location before saving its own results; its Slurm account does not grant NFS write access. Keep credentials outside the share.
+Use distinct output filenames for each researcher to avoid overwriting results. Keep credentials outside the share. Run `exit` to return to `vagrant`.
 
-**Verify — NFS access as `researcher`:** On cn1, write `echo "NFS test" > /shared/project/results/nfs-test.txt`; read the same file from ctl. Use `exit` to return to vagrant before the administrator commands below.
+**Verify — `cn1`, as `vagrant`:** Test writing as both researchers and editing each other's test files:
+
+```bash
+for user in researcher researcher2; do
+  sudo -iu "$user" bash -c 'echo "$USER" > "/shared/project/results/nfs-$USER.txt"'
+done
+sudo -iu researcher2 bash -c 'echo "researcher2 write OK" >> /shared/project/results/nfs-researcher.txt'
+sudo -iu researcher bash -c 'echo "researcher write OK" >> /shared/project/results/nfs-researcher2.txt'
+```
+
+On `ctl`, confirm both files are visible:
+
+```bash
+cat /shared/project/results/nfs-researcher.txt
+cat /shared/project/results/nfs-researcher2.txt
+```
 
 <a id="register-both-researchers-with-slurm"></a>
 
@@ -563,12 +593,12 @@ sinfo -N -l
 for user in researcher researcher2; do
   sudo -iu "$user" srun --account=research --partition=debug \
     --ntasks=1 --cpus-per-task=1 --mem=256M --time=00:01:00 \
-    --chdir=/tmp bash -c 'hostname; whoami'
+    --chdir=/shared/project bash -c 'hostname; whoami; echo "$USER job write OK" > "/shared/project/results/job-write-$USER.txt"'
 done
 sacct --allusers --format=JobID,User,Account,State,ExitCode
 ```
 
-**Expected result:** Each job prints `cn1` and its submitting username, and accounting records completion. The console tests need no shared output folder.
+**Expected result:** Each job prints `cn1` and its submitting username, and accounting records completion. Each job also writes `results/job-write-USERNAME.txt` in the shared workspace.
 
 ## Shutdown and restart
 When the queue is empty, shut down cn1 before ctl; start ctl before cn1. Verify:
@@ -593,4 +623,3 @@ Record OS, Slurm/RPM, Python, GCC, and Apptainer versions, node resources, and t
 
 ## Next steps
 Next, follow the [user guide](usage.md) for batch, interactive, and container jobs, then the [benchmark guide](experiments.md). Run benchmarks without competing jobs and preserve the published reports before generating new ones.
-

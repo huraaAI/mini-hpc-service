@@ -120,17 +120,17 @@ After the administrator completes [Linux account creation](setup.md#3-create-lin
 sudo su - researcher2
 ```
 
-Run a console-only job as researcher2:
+Run a job and save its output in the shared workspace:
 
 ```bash
 srun --account=research --partition=debug --ntasks=1 --cpus-per-task=1 \
-  --mem=256M --time=00:01:00 --chdir=/tmp \
-  bash -c 'hostname; whoami'
+  --mem=256M --time=00:01:00 --chdir=/shared/project \
+  bash -c 'hostname; whoami; echo "$USER job write OK" > /shared/project/results/job-write-researcher2.txt'
 squeue -u researcher2
 ```
 
-Expected job output: `cn1` and `researcher2`. No separate shared working directory is needed for this test. Linux UID/GID 2001 must exist on both VMs; Slurm accounting association alone does not create it.
+Expected job output: `cn1` and `researcher2`. Confirm the saved file with `cat /shared/project/results/job-write-researcher2.txt`. Linux UID/GID 2001 must exist on both VMs; Slurm accounting association alone does not create it.
 
-`researcher2` has no sudo privileges and is not automatically allowed to write the primary researcher's result folders. The batch/container/benchmark examples earlier in this guide use those folders and are intended for `researcher`; do not run them unchanged as researcher2 without configuring an appropriate writable output location. Local home files on ctl and cn1 are not the same shared files.
+Both researchers can write to `/shared/project` after the administrator configures [workspace permissions](setup.md#10-prepare-the-project-workspace). `researcher2` has no sudo privileges. Use distinct output filenames or directories for each user's runs; benchmark runners refuse to overwrite existing experiment directories. Run benchmarks sequentially. Home directories remain local to each node.
 
 Use `exit` to return to the previous shell. Run this job test after the performance experiments to avoid interfering with their measurements.
