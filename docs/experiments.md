@@ -2,7 +2,9 @@
 
 [← README](../README.md) · [Recorded results](results.md)
 
-Three experiments examined workload size, execution methods, and parallel performance using a numerical π calculation. The number of steps determined the workload: more steps meant more calculation work.
+Three experiments examined: workload size, execution methods, and parallel performance using a numerical π calculation. 
+
+The number of steps determined the workload: more steps meant more calculation work.
 
 ## Common preparation
 
