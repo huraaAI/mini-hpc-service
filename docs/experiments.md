@@ -24,7 +24,9 @@ The number of steps determined the workload: more steps meant more calculation w
 |---|---|---|
 | 20 million vs 100 million steps | Python batch job · `cn1` · 1 CPU | 1 warm-up + 5 measured |
 
-**Collected:** 10 JSON measurements using [run_workload.sh](../scripts/run_workload.sh), which submitted jobs from `ctl`. Files were saved under `results/python_workload/`.
+**Collected:** 10 JSON measurements using [run_workload.sh](../scripts/run_workload.sh), which submitted jobs from `ctl`. 
+
+Files were saved under `results/python_workload/`.
 
 ## 2. Python execution methods
 
@@ -36,7 +38,9 @@ The number of steps determined the workload: more steps meant more calculation w
 
 Scheduled runs requested **1 CPU and 256 MB RAM**. Direct execution ran outside Slurm. Native Python was **3.14.0**; container Python was **3.14.11**.
 
-**Collected:** 20 JSON measurements and a Python environment record using [run_execution.sh](../scripts/run_execution.sh). The runner ran directly on `cn1`, outside a Slurm allocation, and saved files under `results/python_execution/`.
+**Collected:** 20 JSON measurements and a Python environment record using [run_execution.sh](../scripts/run_execution.sh). 
+
+The runner ran directly on `cn1`, outside a Slurm allocation, and saved files under `results/python_execution/`.
 
 ## 3. OpenMP scaling
 
@@ -48,13 +52,17 @@ Scheduled runs requested **1 CPU and 256 MB RAM**. Direct execution ran outside 
 
 The program was compiled on `cn1` with `gcc -O2 -fopenmp`. Both configurations used the same executable, with the thread count matched to the allocated CPUs.
 
-**Collected:** 10 CSV measurements and a compiler record using [run_openmp.sh](../scripts/run_openmp.sh), which submitted jobs from `ctl`. Files were saved under `results/openmp/`.
+**Collected:** 10 CSV measurements and a compiler record using [run_openmp.sh](../scripts/run_openmp.sh), which submitted jobs from `ctl`. 
+
+Files were saved under `results/openmp/`.
 
 <a id="4-generate-one-summary-per-experiment"></a>
 
 ## 4. Measurement summaries
 
-[build_reports.py](../scripts/build_reports.py) validated the **40 measurements** and generated one summary per experiment. Checks covered missing or duplicate runs, expected configurations, plausible π values, positive timings, and recorded thread counts.
+[build_reports.py](../scripts/build_reports.py) validated the **40 measurements** and generated one summary per experiment. 
+
+Checks covered missing or duplicate runs, expected configurations, plausible π values, positive timings, and recorded thread counts.
 
 | Experiment | Measurements | Summary |
 |---|---:|---|
@@ -62,6 +70,8 @@ The program was compiled on `cn1` with `gcc -O2 -fopenmp`. Both configurations u
 | Python execution methods | 20 | [python_execution_summary.csv](../reports/python_execution_summary.csv) |
 | OpenMP scaling | 10 | [openmp_summary.csv](../reports/openmp_summary.csv) |
 
-The summaries include median, mean, range, and standard deviation. OpenMP speedup was calculated as the one-thread median divided by the two-thread median. Supporting measurements are available in [reports/raw](../reports/raw/).
+The summaries include median, mean, range, and standard deviation. 
+
+OpenMP speedup was calculated as the one-thread median divided by the two-thread median. Supporting measurements are available in [reports/raw](../reports/raw/).
 
 See [recorded results](results.md) for the findings.
