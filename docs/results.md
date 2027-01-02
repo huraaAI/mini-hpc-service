@@ -63,9 +63,7 @@ All configurations perform 5 billion steps using the same compiled C program.
 | Native Python | 3.14.0 |
 | Container Python | 3.14.11 |
 | Compiler | GCC 15.3.1; `-O2 -fopenmp` |
-| Accounting/affinity | Exported Slurm config uses cgroup accounting and task/cgroup + task/affinity |
+| Resource management | Slurm tracks resource usage and controls CPU and memory allocation. |
 
-- **Timing scope:** Results cover the calculation only, excluding queueing and startup. Direct execution runs outside Slurm's resource allocation.
-- **VM conditions and sample size:** Host activity and VM scheduling can affect timings. Five measured runs per configuration describe this environment; they do not establish general performance guarantees.
-- **Software differences:** Native and container Python builds differ. Python and C also use different implementations and workload sizes, so their times are not an isolated language comparison.
-- **Reproducibility:** These are the original measurements; documentation changes did not rerun the benchmarks. The original cgroup configuration and container image digest were not supplied, so exact reproduction is not guaranteed.
+- Host activity and VM scheduling may affect timings.
+- Native and container runs use different Python builds.
