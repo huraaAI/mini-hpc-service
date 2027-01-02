@@ -13,7 +13,7 @@ Follow these steps for a **fresh installation**. Run administrator commands as `
 
 The project used Fedora 43 ARM64 and locally built Slurm 26.11.1 RPMs. The package route below is a simpler rebuild option; package versions and service paths must match your installation. 
 
-NOTE: These instructions are based on the working project environment; a fresh installation has not yet been fully tested.
+> **Note:** These instructions are based on the working project environment; a fresh installation has not yet been fully tested.
 
 ## Contents
 
@@ -40,7 +40,8 @@ Create the controller and compute VMs, then confirm their operating system and a
 
 **Run on:** Mac · **User:** your host account
 
-Install VMware Fusion, Vagrant, and [VMware Utility](https://developer.hashicorp.com/vagrant/docs/providers/vmware/installation). Allow 2 vCPUs and 2 GiB RAM per VM, plus enough memory and disk space for the host.
+Install VMware Fusion, Vagrant, and [VMware Utility](https://developer.hashicorp.com/vagrant/docs/providers/vmware/installation). 
+Allow 2 vCPUs and 2 GiB RAM per VM, plus enough memory and disk space for the host.
 From the repository root:
 
 ```bash
@@ -112,8 +113,6 @@ Ping the other node.
 sudo nmcli connection modify "PRIVATE_CONNECTION_NAME" \
   ipv4.never-default yes ipv6.never-default yes
 ```
-
-> **Note:** Apply network changes from the VM console if they could disconnect SSH. Keep SELinux enabled.
 
 <a id="13-add-researcher2"></a>
 
