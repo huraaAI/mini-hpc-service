@@ -493,6 +493,7 @@ Use the repository files as references:
 |---|---|
 | `scripts/` | [calculate_pi.py](../scripts/calculate_pi.py), [pi_openmp.c](../scripts/pi_openmp.c), [run_workload.sh](../scripts/run_workload.sh), [run_execution.sh](../scripts/run_execution.sh), [run_openmp.sh](../scripts/run_openmp.sh), [build_reports.py](../scripts/build_reports.py) |
 | `jobs/` | [python_native.sh](../jobs/python_native.sh), [openmp.sh](../jobs/openmp.sh), [pi_container.sh](../jobs/pi_container.sh) |
+
 For example, use `nano scripts/calculate_pi.py` to create the Python program. Save each file under its listed name. Results and reports are generated when the workloads run; the container is prepared in [step 12](#12-prepare-the-python-container).
 
 `researcher` owns these directories. `researcher2` needs a writable output location before saving its own results; its Slurm account does not grant NFS write access. Keep credentials outside the share.
