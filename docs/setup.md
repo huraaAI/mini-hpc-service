@@ -10,7 +10,10 @@ Follow these steps for a **fresh installation**. Run administrator commands as `
 |---|---|---|
 | `ctl` | `192.168.56.10` | Login, scheduling, accounting, and NFS storage |
 | `cn1` | `192.168.56.11` | Job execution |
-The project used Fedora 43 ARM64 and locally built Slurm 26.11.1 RPMs. The package route below is a simpler rebuild option; package versions and service paths must match your installation. The complete fresh-build procedure has not been rerun on a new VM pair.
+
+The project used Fedora 43 ARM64 and locally built Slurm 26.11.1 RPMs. The package route below is a simpler rebuild option; package versions and service paths must match your installation. 
+
+NOTE: These instructions are based on the working project environment; a fresh installation has not yet been fully tested.
 
 ## Contents
 
